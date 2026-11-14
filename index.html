@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L-air | Perfumes originales</title>
+  <meta name="description" content="Perfumes árabes, de diseñador y de nicho. Entre más llevas, menos pagas por cada uno.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="nebulosa" aria-hidden="true"></canvas>
+  <canvas id="estrellas" aria-hidden="true"></canvas>
+
+  <p class="aviso">Entre más llevas, menos pagas por cada perfume</p>
+
+  <header class="cabecera">
+    <nav class="menu" aria-label="Principal">
+      <div class="menu-item">
+        <a href="#hombre" aria-haspopup="true">Hombre</a>
+        <div class="desplegable">
+          <a href="#hombre" data-genero="H" data-cat="todos">Ver todos</a>
+          <a href="#hombre" data-genero="H" data-cat="arabe">Árabes</a>
+          <a href="#hombre" data-genero="H" data-cat="disenador">Diseñador</a>
+          <a href="#hombre" data-genero="H" data-cat="nicho">Nicho</a>
+          <a href="#hombre" data-genero="H" data-cat="single">Presentación single</a>
+        </div>
+      </div>
+      <div class="menu-item">
+        <a href="#mujer" aria-haspopup="true">Mujer</a>
+        <div class="desplegable">
+          <a href="#mujer" data-genero="D" data-cat="todos">Ver todos</a>
+          <a href="#mujer" data-genero="D" data-cat="arabe">Árabes</a>
+          <a href="#mujer" data-genero="D" data-cat="disenador">Diseñador</a>
+          <a href="#mujer" data-genero="D" data-cat="nicho">Nicho</a>
+          <a href="#mujer" data-genero="D" data-cat="single">Presentación single</a>
+        </div>
+      </div>
+      <a href="#decants">Descuentos</a>
+    </nav>
+    <a class="logo" href="#inicio">L-air</a>
+    <button class="carrito-btn" id="abrirCarrito" aria-label="Abrir carrito">Carrito <span id="contador">0</span></button>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-texto">
+        <h1>El aroma que<br>entra antes<br>que tú.</h1>
+        <p>Fragancias árabes, de diseñador y de nicho. Elige el frasco completo o una presentación single de 30, 50 y 100 ml.</p>
+        <div class="hero-acciones">
+          <a class="btn" href="#hombre">Ver perfumes</a>
+          <a class="btn btn-claro" href="#decants">Cuánto cuesta llevar más</a>
+        </div>
+      </div>
+      <div class="arco" aria-hidden="true">
+        <div class="arco-int">
+          <svg viewBox="0 0 200 280">
+            <defs>
+              <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d9a0"/><stop offset="1" stop-color="#a8812f"/></linearGradient>
+              <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#17130d"/><stop offset=".5" stop-color="#2b2417"/><stop offset="1" stop-color="#0f0c08"/></linearGradient>
+            </defs>
+            <rect x="80" y="8" width="40" height="36" rx="5" fill="url(#oro)"/>
+            <rect x="90" y="44" width="20" height="16" fill="#a8812f"/>
+            <rect x="28" y="60" width="144" height="204" rx="20" fill="url(#vidrio)" stroke="url(#oro)" stroke-width="3"/>
+            <rect x="50" y="108" width="100" height="62" rx="4" fill="none" stroke="url(#oro)" stroke-width="1.5"/>
+            <text x="100" y="146" text-anchor="middle" font-family="Bodoni Moda, serif" font-style="italic" font-size="26" fill="url(#oro)">L-air</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="cinta" aria-hidden="true">
+      <div class="cinta-pista">
+        <span>Lattafa</span><span>Armaf</span><span>Dior</span><span>Creed</span><span>Chanel</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Al Haramain</span><span>Valentino</span><span>Versace</span><span>Giorgio Armani</span>
+        <span>Lattafa</span><span>Armaf</span><span>Dior</span><span>Creed</span><span>Chanel</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Al Haramain</span><span>Valentino</span><span>Versace</span><span>Giorgio Armani</span>
+      </div>
+    </div>
+
+    <section class="seccion buscador" id="categorias">
+      <h2 class="titulo">Encuentra tu aroma</h2>
+      <input id="buscar" class="buscar" type="search" placeholder="Busca por marca o nombre">
+    </section>
+
+    <section class="seccion" id="hombre">
+      <h2 class="titulo">Caballero</h2>
+      <div class="chips" data-genero="H" role="group" aria-label="Categorías de caballero">
+        <button class="chip activo" data-cat="todos">Todos</button>
+        <button class="chip" data-cat="arabe">Árabes</button>
+        <button class="chip" data-cat="disenador">Diseñador</button>
+        <button class="chip" data-cat="nicho">Nicho</button>
+        <button class="chip" data-cat="single">Single</button>
+      </div>
+      <div class="grilla" id="grilla-H"></div>
+    </section>
+
+    <section class="seccion" id="mujer">
+      <h2 class="titulo">Dama</h2>
+      <div class="chips" data-genero="D" role="group" aria-label="Categorías de dama">
+        <button class="chip activo" data-cat="todos">Todos</button>
+        <button class="chip" data-cat="arabe">Árabes</button>
+        <button class="chip" data-cat="disenador">Diseñador</button>
+        <button class="chip" data-cat="nicho">Nicho</button>
+        <button class="chip" data-cat="single">Single</button>
+      </div>
+      <div class="grilla" id="grilla-D"></div>
+    </section>
+
+    <section class="decants" id="decants">
+      <h2 class="titulo">Entre más llevas, menos pagas</h2>
+      <p class="sub">El valor de cada perfume baja solo según la cantidad que agregues al carrito.</p>
+      <ul class="tamanos">
+        <li><strong>1 a 5</strong><span>Precio normal</span></li>
+        <li><strong>6 a 10</strong><span>Precio por volumen</span></li>
+        <li><strong>11 o más</strong><span>El mejor precio</span></li>
+      </ul>
+    </section>
+
+    <section class="club">
+      <h2 class="titulo">Entérate primero de lo nuevo</h2>
+      <form id="formClub">
+        <label for="correo" class="sr">Correo electrónico</label>
+        <input id="correo" type="email" placeholder="tucorreo@ejemplo.com" required>
+        <button class="btn" type="submit">Suscribirme</button>
+      </form>
+      <p id="msgClub" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span class="logo">L-air</span>
+    <p>© 2026 L-air. Todos los derechos reservados.</p>
+  </footer>
+
+  <aside class="panel" id="panel" aria-label="Carrito" hidden>
+    <div class="panel-cab">
+      <h2>Tu carrito</h2>
+      <button id="cerrarCarrito" aria-label="Cerrar carrito">Cerrar</button>
+    </div>
+    <ul id="items"></ul>
+    <p id="nota" class="nota"></p>
+    <a class="btn" id="pedir" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    <p class="total">Total: <strong id="total">$0</strong></p>
+  </aside>
+
+  <script src="fondo.js"></script>
+  <script src="productos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
