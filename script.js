@@ -2,16 +2,19 @@
 const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
 
 // ============ PROCESAMIENTO DE CATÁLOGO ============
-const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes], i) => {
+// Precios al detal: réplica 1.1 = precio proveedor + $40.000 · singles = precio proveedor + $20.000
+const GANANCIA_REPLICA = 40000;
+const GANANCIA_SINGLE = 20000;
+
+const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
   const esNicho = MARCAS_NICHO.includes(marca);
-  const pFrasco = esNicho ? 85000 : 75000;
-  const p10ml = esNicho ? 18000 : 15000;
-  const p5ml = esNicho ? 12000 : 10000;
-  const pres = [
-    { n: "Decant 10 ml", precio: p10ml },
-    { n: "Decant 5 ml", precio: p5ml },
-    { n: "Frasco 100 ml", precio: pFrasco }
-  ];
+  const pres = [{ n: "Réplica 1.1", precio: p11 + GANANCIA_REPLICA }];
+  if (singleIdx !== null && singleIdx !== undefined) {
+    ["30 ml", "50 ml", "100 ml"].forEach((t, k) => {
+      const base = SINGLES[singleIdx][k];
+      if (base) pres.push({ n: "Single " + t, precio: base + GANANCIA_SINGLE });
+    });
+  }
   nombre = nombre.replace(/\s*\([^)]*\)/g, "").trim();
   const slug = (marca + "-" + nombre).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return {
@@ -23,6 +26,7 @@ const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes]
     pres,
     arabe: MARCAS_ARABES.includes(marca),
     nicho: esNicho,
+    agotado: !!agotado,
     acordes: Array.isArray(acordes) ? acordes : []
   };
 });
@@ -43,7 +47,7 @@ const frasco = `<svg viewBox="0 0 120 170" aria-hidden="true"><rect x="48" y="6"
 function tarjeta(p) {
   const t = elegida[p.id] ?? 0;
   const botones = p.pres.map((x, i) =>
-    `<button class="talla ${i === t ? "activo" : ""}" data-id="${p.id}" data-t="${i}">${x.n.replace("Decant ", "").replace("Frasco ", "")}</button>`).join("");
+    `<button class="talla ${i === t ? "activo" : ""}" data-id="${p.id}" data-t="${i}">${x.n.replace("Single ", "")}</button>`).join("");
   return `<article class="tarjeta" data-perfume="${p.id}">
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas y acordes de ${esc(p.marca + " " + p.nombre)}">
       <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">
@@ -54,7 +58,7 @@ function tarjeta(p) {
     <h3 data-abrir="${p.id}" class="tarjeta-titulo" role="button" tabindex="0" title="Ver notas y acordes">${esc(p.nombre)}</h3>
     <div class="tallas" role="group" aria-label="Presentación">${botones}</div>
     <span class="precio">${cop(p.pres[t].precio)}</span>
-    <button class="btn" data-add="${p.id}">Agregar al carrito</button>
+    ${p.agotado ? '<button class="btn" disabled>Agotado</button>' : `<button class="btn" data-add="${p.id}">Agregar al carrito</button>`}
   </article>`;
 }
 
@@ -206,7 +210,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
 
   const botonesTalla = p.pres.map((x, i) =>
     `<button class="modal-talla ${i === t ? "activo" : ""}" data-modal-talla="${i}">
-      ${x.n.replace("Decant ", "").replace("Frasco ", "")}
+      ${x.n.replace("Single ", "")}
     </button>`).join("");
 
   const animClase = dirAnim > 0 ? "deslizar-desde-der" : (dirAnim < 0 ? "deslizar-desde-izq" : "aparicion-suave");
@@ -252,8 +256,8 @@ function abrirModalPerfume(id, dirAnim = 0) {
             <span class="modal-fijacion-tag">+7H Fijación Molecular</span>
           </div>
 
-          <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}">
-            Agregar al carrito
+          <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
+            ${p.agotado ? "Agotado" : "Agregar al carrito"}
           </button>
         </div>
       </div>
@@ -422,45 +426,18 @@ $("#buscar").addEventListener("input", (e) => {
 function pintarCarrito() {
   const n = carrito.length;
   $("#contador").textContent = n;
-  
-  // Descuento por combo de decants de 10 ml: cada 3 unidades descuenta $5.000 COP
-  const decants10 = carrito.filter(it => it.pres.includes("10 ml")).length;
-  let comboDescuento = Math.floor(decants10 / 3) * 5000;
-  
-  let subtotal = carrito.reduce((s, it) => s + it.precio, 0);
-  
-  // Descuento por volumen mayorista en 6 o más productos
-  let descVolumen = 0;
-  if (n >= 10) {
-    descVolumen = Math.round(subtotal * 0.15);
-  } else if (n >= 6) {
-    descVolumen = Math.round(subtotal * 0.10);
-  }
-  
-  let descuentoTotal = Math.max(comboDescuento, descVolumen);
-  let total = Math.max(0, subtotal - descuentoTotal);
-  
+  const total = carrito.reduce((s, it) => s + it.precio, 0);
+
   $("#items").innerHTML = n ? carrito.map((it, i) => `<li>
     <span>${esc(it.nombre)} · ${it.pres}<br><strong>${cop(it.precio)}</strong></span>
     <button data-quitar="${i}">Quitar</button></li>`).join("") : "<li>Tu carrito está vacío.</li>";
-  
   $("#total").textContent = cop(total);
-  
-  let nota = "";
-  if (descuentoTotal > 0) {
-    nota = `Descuento especial aplicado: -${cop(descuentoTotal)}.`;
-  } else if (decants10 === 2) {
-    nota = "Agrega 1 decant de 10 ml más para activar el Combo 3 por $40.000 COP.";
-  } else if (n >= 4 && n < 6) {
-    nota = "Lleva 6 o más productos y obtén un 10% de descuento adicional.";
-  }
-  $("#nota").textContent = nota;
-  
-  const msg = "Hola, quiero hacer el siguiente pedido:\n\n" + 
-    carrito.map((it) => `• ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n") + 
-    (descuentoTotal > 0 ? `\nDescuento aplicado: -${cop(descuentoTotal)}` : "") +
+  $("#nota").textContent = n >= 6 ? "¿Compras al por mayor? Escríbenos por WhatsApp y te damos precios especiales." : "";
+
+  const msg = "Hola, quiero hacer el siguiente pedido:\n\n" +
+    carrito.map((it) => `• ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n") +
     `\n\nTotal a pagar: ${cop(total)}\n\n¿Me confirman disponibilidad y medios de pago (Nequi/Daviplata)?`;
-  
+
   $("#pedir").href = n ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}` : "#";
   $("#pedir").hidden = !n;
   pintar();
