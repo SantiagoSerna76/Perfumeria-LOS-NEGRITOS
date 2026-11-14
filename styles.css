@@ -287,17 +287,23 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .marca { font-size: .85rem; color: var(--oro); margin-top: .4rem; letter-spacing: .08em; text-transform: uppercase; }
 .tarjeta h3 { font-size: 1.25rem; font-style: italic; color: var(--oro-claro); min-height: 2.5em; display: grid; place-items: center; transition: color 0.3s ease; }
 .tarjeta:hover h3 { color: #fff; text-shadow: 0 0 12px rgba(241, 217, 160, 0.4); }
-.tallas { display: flex; gap: .4rem; margin: .4rem 0 .2rem; }
+.tallas { display: flex; gap: .35rem; margin: .4rem 0 .2rem; }
 .talla {
   flex: 1;
+  min-width: 0;
   background: rgba(255, 255, 255, .03);
   color: #d8cebf;
   border: 1px solid rgba(212, 175, 106, .25);
   border-radius: 2px;
-  padding: .38rem 0;
-  font-size: .82rem;
-  letter-spacing: 0.02em;
+  padding: .38rem .15rem;
+  font-size: .78rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.talla:first-child {
+  flex: 1.3;
+  font-size: .74rem;
 }
 .talla:hover {
   border-color: var(--oro);

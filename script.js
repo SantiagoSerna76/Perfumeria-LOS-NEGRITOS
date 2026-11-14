@@ -2,13 +2,13 @@
 const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
 
 // ============ PROCESAMIENTO DE CATÁLOGO ============
-// Precios al detal: réplica 1.1 = precio proveedor + $40.000 · singles = precio proveedor + $20.000
+// Precios al detal: Premium 1.1 = precio proveedor + $40.000 · singles = precio proveedor + $20.000
 const GANANCIA_REPLICA = 40000;
 const GANANCIA_SINGLE = 20000;
 
 const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
   const esNicho = MARCAS_NICHO.includes(marca);
-  const pres = [{ n: "Réplica 1.1", precio: p11 + GANANCIA_REPLICA }];
+  const pres = [{ n: "Premium 1.1", precio: p11 + GANANCIA_REPLICA }];
   if (singleIdx !== null && singleIdx !== undefined) {
     ["30 ml", "50 ml", "100 ml"].forEach((t, k) => {
       const base = SINGLES[singleIdx][k];
