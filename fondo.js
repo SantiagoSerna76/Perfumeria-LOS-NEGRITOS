@@ -78,7 +78,7 @@
 
   // ---------- 2. Estrellas Nítidas y Destellos con Movimiento Continuo ----------
   const ctx = cv.getContext("2d");
-  let w = 0, h = 0, estrellas = [], fugaz = null, proxima = 3500, raf = null;
+  let w = 0, h = 0, estrellas = [], meteoros = [], proximoMeteoro = 1200, raf = null;
 
   function medir() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -144,34 +144,68 @@
       }
     }
 
-    // Estrella fugaz ocasional con estela dorada
-    if (!fugaz && t > proxima) {
-      fugaz = {
-        x: Math.random() * w * 0.8 + w * 0.2,
-        y: Math.random() * h * 0.4,
-        vida: 0
-      };
+    // Generar asteroides / estrellas fugaces más frecuentes pero elegantes (cada 2.2 a 4.2 segundos)
+    if (t > proximoMeteoro && meteoros.length < 2) {
+      const vel = 8 + Math.random() * 4;
+      const vx = -(vel * (0.85 + Math.random() * 0.15));
+      const vy = vel * (0.4 + Math.random() * 0.15);
+      const longitud = 85 + Math.random() * 55;
+
+      meteoros.push({
+        x: Math.random() * w * 0.75 + w * 0.25,
+        y: Math.random() * h * 0.45,
+        vx,
+        vy,
+        longitud,
+        grosor: 1.2 + Math.random() * 0.6,
+        vida: 0,
+        maxVida: 42 + Math.floor(Math.random() * 18)
+      });
+
+      // Intervalo entre asteroides: frecuente pero sin saturar (2.2 a 4.2 segundos)
+      proximoMeteoro = t + 2200 + Math.random() * 2000;
     }
 
-    if (fugaz) {
-      fugaz.x -= 8;
-      fugaz.y += 3.5;
-      fugaz.vida++;
-      const a = Math.max(0, 1 - fugaz.vida / 45);
-      const g = ctx.createLinearGradient(fugaz.x, fugaz.y, fugaz.x + 80, fugaz.y - 35);
-      g.addColorStop(0, `rgba(241, 217, 160, ${a})`);
-      g.addColorStop(1, "rgba(241, 217, 160, 0)");
+    // Dibujar y animar asteroides activos con estela dorada y núcleo brillante
+    for (let i = meteoros.length - 1; i >= 0; i--) {
+      const m = meteoros[i];
+      m.x += m.vx;
+      m.y += m.vy;
+      m.vida++;
+
+      const progreso = m.vida / m.maxVida;
+      const opacidad = progreso < 0.2
+        ? (progreso / 0.2)
+        : Math.max(0, 1 - (progreso - 0.2) / 0.8);
+
+      const norma = Math.hypot(m.vx, m.vy) || 1;
+      const colaX = m.x - (m.vx / norma) * m.longitud;
+      const colaY = m.y - (m.vy / norma) * m.longitud;
+
+      // Estela con gradiente dorado de lujo
+      const grad = ctx.createLinearGradient(m.x, m.y, colaX, colaY);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${opacidad * 0.95})`);
+      grad.addColorStop(0.2, `rgba(241, 217, 160, ${opacidad * 0.85})`);
+      grad.addColorStop(0.7, `rgba(212, 175, 106, ${opacidad * 0.35})`);
+      grad.addColorStop(1, "rgba(212, 175, 106, 0)");
+
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = g;
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = m.grosor;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(fugaz.x, fugaz.y);
-      ctx.lineTo(fugaz.x + 80, fugaz.y - 35);
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(colaX, colaY);
       ctx.stroke();
 
-      if (fugaz.vida > 45) {
-        fugaz = null;
-        proxima = t + 5000 + Math.random() * 8000;
+      // Núcleo brillante en la cabeza del asteroide
+      ctx.fillStyle = `rgba(255, 255, 255, ${opacidad})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.grosor * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (m.vida >= m.maxVida || m.x < -100 || m.y > h + 100) {
+        meteoros.splice(i, 1);
       }
     }
 
