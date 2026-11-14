@@ -2,17 +2,33 @@
 const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
 
 // ============ PROCESAMIENTO DE CATÁLOGO ============
-// Precios al detal: Premium 1.1 = precio proveedor + $40.000 · singles = precio proveedor + $20.000
+// Precios al detal: Frasco 1.1 = precio proveedor + $40.000 · Decants = precio proveedor + $20.000
 const GANANCIA_REPLICA = 40000;
 const GANANCIA_SINGLE = 20000;
 
 const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
   const esNicho = MARCAS_NICHO.includes(marca);
-  const pres = [{ n: "Premium 1.1", precio: p11 + GANANCIA_REPLICA }];
+  const pres = [
+    {
+      n: "Frasco 1.1",
+      corto: "1.1",
+      tipo: "frasco",
+      sub: "Frasco 1.1 completo",
+      precio: p11 + GANANCIA_REPLICA
+    }
+  ];
   if (singleIdx !== null && singleIdx !== undefined) {
     ["30 ml", "50 ml", "100 ml"].forEach((t, k) => {
       const base = SINGLES[singleIdx][k];
-      if (base) pres.push({ n: "Single " + t, precio: base + GANANCIA_SINGLE });
+      if (base) {
+        pres.push({
+          n: "Decant " + t,
+          corto: t,
+          tipo: "decant",
+          sub: "Decant atomizador " + t,
+          precio: base + GANANCIA_SINGLE
+        });
+      }
     });
   }
   nombre = nombre.replace(/\s*\([^)]*\)/g, "").trim();
@@ -46,8 +62,41 @@ const frasco = `<svg viewBox="0 0 120 170" aria-hidden="true"><rect x="48" y="6"
 // ============ TARJETA DE PRODUCTO ============
 function tarjeta(p) {
   const t = elegida[p.id] ?? 0;
-  const botones = p.pres.map((x, i) =>
-    `<button class="talla ${i === t ? "activo" : ""}" data-id="${p.id}" data-t="${i}">${x.n.replace("Single ", "")}</button>`).join("");
+  const tieneDecants = p.pres.length > 1;
+
+  let selectorHTML = "";
+  if (tieneDecants) {
+    const btn11 = `<button class="talla talla-11 ${t === 0 ? "activo" : ""}" data-id="${p.id}" data-t="0">1.1</button>`;
+    const btnsDecants = p.pres.slice(1).map((x, idx) => {
+      const realIdx = idx + 1;
+      return `<button class="talla ${realIdx === t ? "activo" : ""}" data-id="${p.id}" data-t="${realIdx}">${x.corto}</button>`;
+    }).join("");
+
+    selectorHTML = `
+      <div class="selector-pres" role="group" aria-label="Presentación">
+        <div class="col-pres col-11">
+          <span class="rotulo-pres">Frasco</span>
+          ${btn11}
+        </div>
+        <div class="col-pres col-decants">
+          <span class="rotulo-pres">✦ Decants</span>
+          <div class="btns-decants">${btnsDecants}</div>
+        </div>
+      </div>
+    `;
+  } else {
+    selectorHTML = `
+      <div class="selector-pres solo-11" role="group" aria-label="Presentación">
+        <div class="col-pres col-11" style="width: 100%;">
+          <span class="rotulo-pres">Frasco 1.1</span>
+          <button class="talla talla-11 activo" data-id="${p.id}" data-t="0">1.1</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const subTexto = p.pres[t].sub || p.pres[t].n;
+
   return `<article class="tarjeta" data-perfume="${p.id}">
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas y acordes de ${esc(p.marca + " " + p.nombre)}">
       <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">
@@ -56,8 +105,11 @@ function tarjeta(p) {
     </div>
     <span class="marca">${esc(p.marca)}</span>
     <h3 data-abrir="${p.id}" class="tarjeta-titulo" role="button" tabindex="0" title="Ver notas y acordes">${esc(p.nombre)}</h3>
-    <div class="tallas" role="group" aria-label="Presentación">${botones}</div>
-    <span class="precio">${cop(p.pres[t].precio)}</span>
+    ${selectorHTML}
+    <div class="precio-bloque">
+      <span class="precio">${cop(p.pres[t].precio)}</span>
+      <span class="sub-presentacion">${esc(subTexto)}</span>
+    </div>
     ${p.agotado ? '<button class="btn" disabled>Agotado</button>' : `<button class="btn" data-add="${p.id}">Agregar al carrito</button>`}
   </article>`;
 }
@@ -210,7 +262,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
 
   const botonesTalla = p.pres.map((x, i) =>
     `<button class="modal-talla ${i === t ? "activo" : ""}" data-modal-talla="${i}">
-      ${x.n.replace("Single ", "")}
+      ${x.n}
     </button>`).join("");
 
   const animClase = dirAnim > 0 ? "deslizar-desde-der" : (dirAnim < 0 ? "deslizar-desde-izq" : "aparicion-suave");
@@ -252,6 +304,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
           <div class="modal-precio-row">
             <div class="modal-precio-wrap">
               <span class="modal-precio-valor" id="modalPrecioValor">${cop(p.pres[t].precio)}</span>
+              <span class="modal-sub-presentacion" id="modalSubPresentacion">${p.pres[t].sub}</span>
             </div>
             <span class="modal-fijacion-tag">+7H Fijación Molecular</span>
           </div>
@@ -334,6 +387,8 @@ document.addEventListener("click", (e) => {
       void precioEl.offsetWidth; // Forzar reflow
       precioEl.classList.add("pulso-precio");
     }
+    const subEl = $("#modalSubPresentacion");
+    if (subEl) subEl.textContent = p.pres[idxTalla].sub;
 
     // Reflejar en tarjeta de fondo
     pintar();
