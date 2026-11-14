@@ -1,27 +1,37 @@
 // ============ CONFIGURACIÓN ============
-const WHATSAPP = "570000000000"; // <-- tu número con indicativo (57 + celular)
-const MARCAS_NICHO = ["Creed", "Xerjoff", "Parfums de Marly", "Maison Francis Kurkdjian"];
+const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
 
-// Recargo por unidad según cuántos productos hay en el carrito
-function recargo(unidades) {
-  if (unidades > 10) return 25000;
-  if (unidades > 5) return 30000;
-  return 40000;
-}
-
-// ============ DATOS ============
-const productos = CATALOGO.map(([marca, nombre, genero, p11, s], i) => {
-  const pres = [{ n: "Frasco 100 ml", base: p11 }];
-  if (s !== null) ["30 ml", "50 ml", "100 ml"].forEach((t, k) => pres.push({ n: "Single " + t, base: SINGLES[s][k] }));
+// ============ PROCESAMIENTO DE CATÁLOGO ============
+const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes], i) => {
+  const esNicho = MARCAS_NICHO.includes(marca);
+  const pFrasco = esNicho ? 85000 : 75000;
+  const p10ml = esNicho ? 18000 : 15000;
+  const p5ml = esNicho ? 12000 : 10000;
+  const pres = [
+    { n: "Decant 10 ml", precio: p10ml },
+    { n: "Decant 5 ml", precio: p5ml },
+    { n: "Frasco 100 ml", precio: pFrasco }
+  ];
   nombre = nombre.replace(/\s*\([^)]*\)/g, "").trim();
   const slug = (marca + "-" + nombre).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return { id: i, marca, nombre, genero, slug, pres, arabe: MARCAS_ARABES.includes(marca), nicho: MARCAS_NICHO.includes(marca) };
+  return {
+    id: i,
+    marca,
+    nombre,
+    genero,
+    slug,
+    pres,
+    arabe: MARCAS_ARABES.includes(marca),
+    nicho: esNicho,
+    acordes: Array.isArray(acordes) ? acordes : []
+  };
 });
 
-const categoria = { H: "todos", D: "todos" };
 let texto = "";
-let carrito = []; // { nombre, pres, base }
+let carrito = []; // { nombre, pres, precio }
 const elegida = {};
+let perfumeModalActual = null;
+let animandoCambioModal = false;
 
 const $ = (s) => document.querySelector(s);
 const cop = (n) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
@@ -29,78 +39,433 @@ const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">"
 
 const frasco = `<svg viewBox="0 0 120 170" aria-hidden="true"><rect x="48" y="6" width="24" height="22" rx="3" fill="#d4af6a"/><rect x="53" y="28" width="14" height="10" fill="#a8812f"/><rect x="20" y="38" width="80" height="124" rx="12" fill="#1d1812" stroke="#d4af6a" stroke-width="2"/><rect x="32" y="84" width="56" height="34" fill="none" stroke="#d4af6a" stroke-opacity=".6"/></svg>`;
 
-function cumple(p, cat) {
-  if (cat === "arabe") return p.arabe;
-  if (cat === "nicho") return p.nicho;
-  if (cat === "disenador") return !p.arabe && !p.nicho;
-  if (cat === "single") return p.pres.length > 1;
-  return true;
-}
-
-// ============ CATÁLOGO ============
+// ============ TARJETA DE PRODUCTO ============
 function tarjeta(p) {
   const t = elegida[p.id] ?? 0;
-  const botones = p.pres.length > 1 ? p.pres.map((x, i) =>
-    `<button class="talla ${i === t ? "activo" : ""}" data-id="${p.id}" data-t="${i}">${x.n.replace("Single ", "").replace("Frasco ", "")}</button>`).join("") : "";
-  return `<article class="tarjeta">
-    <div class="foto"><img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">${frasco}</div>
-    <span class="marca">${esc(p.marca)}</span><h3>${esc(p.nombre)}</h3>
+  const botones = p.pres.map((x, i) =>
+    `<button class="talla ${i === t ? "activo" : ""}" data-id="${p.id}" data-t="${i}">${x.n.replace("Decant ", "").replace("Frasco ", "")}</button>`).join("");
+  return `<article class="tarjeta" data-perfume="${p.id}">
+    <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas y acordes de ${esc(p.marca + " " + p.nombre)}">
+      <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">
+      ${frasco}
+      <span class="foto-hint">✦ Ver notas</span>
+    </div>
+    <span class="marca">${esc(p.marca)}</span>
+    <h3 data-abrir="${p.id}" class="tarjeta-titulo" role="button" tabindex="0" title="Ver notas y acordes">${esc(p.nombre)}</h3>
     <div class="tallas" role="group" aria-label="Presentación">${botones}</div>
-    <span class="precio">${cop(p.pres[t].base + recargo(1))}</span>
-    <button class="btn" data-add="${p.id}">Agregar al carrito</button></article>`;
+    <span class="precio">${cop(p.pres[t].precio)}</span>
+    <button class="btn" data-add="${p.id}">Agregar al carrito</button>
+  </article>`;
 }
 
+// ============ PINTAR CARRUSELES Y BÚSQUEDA ============
 function pintar() {
-  const q = texto.toLowerCase();
+  const q = texto.trim().toLowerCase();
+
+  // Búsqueda en vivo
+  const contBusqueda = $("#busqueda-resultados");
+  if (q.length > 0) {
+    if (contBusqueda) contBusqueda.hidden = false;
+    const coincidencias = productos.filter((p) =>
+      (p.marca + " " + p.nombre).toLowerCase().includes(q)
+    );
+    const conteo = $("#busqueda-conteo");
+    if (conteo) {
+      conteo.textContent = coincidencias.length
+        ? `${coincidencias.length} perfume${coincidencias.length > 1 ? "s" : ""} encontrado${coincidencias.length > 1 ? "s" : ""} para "${esc(texto)}":`
+        : `No encontramos perfumes que coincidan con "${esc(texto)}".`;
+    }
+    const grillaB = $("#grilla-busqueda");
+    if (grillaB) {
+      grillaB.innerHTML = coincidencias.length
+        ? coincidencias.map(tarjeta).join("")
+        : '<p class="vacio">Intenta buscando por otra marca o nombre.</p>';
+    }
+  } else {
+    if (contBusqueda) contBusqueda.hidden = true;
+  }
+
+  // Carruseles organizados por género y categoría
+  const categorias = [
+    { cat: "arabe", fn: (p) => p.arabe },
+    { cat: "disenador", fn: (p) => !p.arabe && !p.nicho },
+    { cat: "nicho", fn: (p) => p.nicho }
+  ];
+
   for (const g of ["H", "D"]) {
-    const lista = productos.filter((p) => (p.genero === g || p.genero === "U") && cumple(p, categoria[g]) && (p.marca + " " + p.nombre).toLowerCase().includes(q));
-    $("#grilla-" + g).innerHTML = lista.length ? lista.map(tarjeta).join("") : '<p class="vacio">No hay perfumes en esta selección.</p>';
+    const prodsGenero = productos.filter((p) => p.genero === g || p.genero === "U");
+    for (const c of categorias) {
+      const pista = document.getElementById(`carrusel-${g}-${c.cat}`);
+      if (pista) {
+        const lista = prodsGenero.filter(c.fn);
+        pista.innerHTML = lista.map(tarjeta).join("");
+      }
+    }
   }
 }
 
-function elegirCategoria(g, cat) {
-  categoria[g] = cat;
-  document.querySelectorAll(`.chips[data-genero="${g}"] .chip`).forEach((c) => c.classList.toggle("activo", c.dataset.cat === cat));
-  pintar();
+// ============ ANIMACIÓN FLUIDA Y ELEGANTE DE CARRUSELES ============
+const animacionesCarrusel = new WeakMap();
+
+function desplazarCarruselSuave(pista, dir) {
+  if (!pista) return;
+
+  if (animacionesCarrusel.has(pista)) {
+    cancelAnimationFrame(animacionesCarrusel.get(pista));
+  }
+
+  const tarjetaEl = pista.querySelector(".tarjeta");
+  const gap = 20;
+  const anchoTarjeta = tarjetaEl ? (tarjetaEl.offsetWidth + gap) : 260;
+
+  const tarjetasVisibles = Math.max(1, Math.floor(pista.clientWidth / anchoTarjeta));
+  const cantidadMover = tarjetasVisibles >= 4 ? 3 : (tarjetasVisibles >= 2 ? 2 : 1);
+  const distanciaPaso = cantidadMover * anchoTarjeta;
+
+  const inicio = pista.scrollLeft;
+  const maxScroll = pista.scrollWidth - pista.clientWidth;
+
+  let destino = inicio + (dir * distanciaPaso);
+
+  if (dir > 0 && inicio >= maxScroll - 15) {
+    destino = 0;
+  } else if (dir < 0 && inicio <= 15) {
+    destino = maxScroll;
+  } else {
+    destino = Math.max(0, Math.min(destino, maxScroll));
+  }
+
+  const delta = destino - inicio;
+  if (Math.abs(delta) < 2) return;
+
+  const duracion = Math.min(800, Math.max(680, Math.abs(delta) * 0.52));
+  const tiempoInicio = performance.now();
+
+  pista.style.scrollSnapType = "none";
+  pista.style.scrollBehavior = "auto";
+
+  function easeOutQuint(t) {
+    return 1 - Math.pow(1 - t, 5);
+  }
+
+  function animar(tiempoActual) {
+    const transcurrido = tiempoActual - tiempoInicio;
+    const progreso = Math.min(transcurrido / duracion, 1);
+    const factor = easeOutQuint(progreso);
+
+    pista.scrollLeft = Math.round(inicio + (delta * factor));
+
+    if (progreso < 1) {
+      const id = requestAnimationFrame(animar);
+      animacionesCarrusel.set(pista, id);
+    } else {
+      pista.scrollLeft = destino;
+      pista.style.scrollSnapType = "x mandatory";
+      animacionesCarrusel.delete(pista);
+    }
+  }
+
+  const animId = requestAnimationFrame(animar);
+  animacionesCarrusel.set(pista, animId);
 }
 
-document.querySelectorAll(".chips[data-genero]").forEach((box) =>
-  box.addEventListener("click", (e) => {
-    const c = e.target.closest(".chip");
-    if (c) elegirCategoria(box.dataset.genero, c.dataset.cat);
-  }));
-document.querySelectorAll(".desplegable a").forEach((a) =>
-  a.addEventListener("click", () => { elegirCategoria(a.dataset.genero, a.dataset.cat); document.activeElement.blur(); }));
-$("#buscar").addEventListener("input", (e) => { texto = e.target.value; pintar(); });
+// ============ MODAL DE DETALLE: ACORDES PRINCIPALES Y COMPRA ============
+function renderizarAcordes(acordes) {
+  if (!acordes || acordes.length === 0) {
+    return `<div class="modal-acorde-vacio">Notas olfativas en formulación exclusiva.</div>`;
+  }
 
-document.querySelectorAll(".grilla").forEach((grilla) =>
-  grilla.addEventListener("click", (e) => {
-    const t = e.target.closest(".talla");
-    if (t) { elegida[t.dataset.id] = +t.dataset.t; pintar(); return; }
-    const a = e.target.closest("[data-add]");
-    if (a) {
-      const p = productos[+a.dataset.add], x = p.pres[elegida[p.id] ?? 0];
-      carrito.push({ nombre: p.marca + " " + p.nombre, pres: x.n, base: x.base });
-      pintarCarrito(); $("#panel").hidden = false;
+  const total = acordes.length;
+  return acordes.map((acorde, i) => {
+    const defCol = { bg: "#82573e", text: "#ffffff" };
+    const col = (typeof PALETA_ACORDES !== "undefined" && PALETA_ACORDES[acorde]) ? PALETA_ACORDES[acorde] : defCol;
+    
+    // Ancho escalonado proporcional al orden olfativo (estilo Fragrantica / Catálogo oficial)
+    const anchoPct = total <= 1 ? 100 : Math.max(38, Math.round(100 - (i * (60 / (total - 1)))));
+    
+    return `<div class="acorde-item" style="--ancho: ${anchoPct}%; --bg: ${col.bg}; --col: ${col.text}; --i: ${i};">
+      <div class="acorde-barra">
+        <span class="acorde-nombre">${esc(acorde)}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function abrirModalPerfume(id, dirAnim = 0) {
+  const p = productos[id];
+  if (!p) return;
+
+  perfumeModalActual = id;
+  const t = elegida[p.id] ?? 0;
+  const modal = $("#modal-perfume");
+  const contenedor = $("#modalContenido");
+  if (!modal || !contenedor) return;
+
+  const catBadge = p.nicho ? "Alta Gama & Nicho" : (p.arabe ? "Colección Árabe" : "Diseñador Internacional");
+  const generoBadge = p.genero === "H" ? "Caballero" : (p.genero === "D" ? "Dama" : "Unisex");
+
+  const botonesTalla = p.pres.map((x, i) =>
+    `<button class="modal-talla ${i === t ? "activo" : ""}" data-modal-talla="${i}">
+      ${x.n.replace("Decant ", "").replace("Frasco ", "")}
+    </button>`).join("");
+
+  const animClase = dirAnim > 0 ? "deslizar-desde-der" : (dirAnim < 0 ? "deslizar-desde-izq" : "aparicion-suave");
+
+  contenedor.innerHTML = `
+    <div class="modal-rejilla ${animClase}">
+      <div class="modal-col-visual">
+        <div class="modal-foto-caja">
+          <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">
+          ${frasco}
+        </div>
+        <div class="modal-badges">
+          <span class="modal-badge-cat">✦ ${generoBadge} · ${catBadge}</span>
+        </div>
+      </div>
+
+      <div class="modal-col-info">
+        <div class="modal-cab-info">
+          <span class="modal-marca">${esc(p.marca)}</span>
+          <h2 class="modal-nombre">${esc(p.nombre)}</h2>
+        </div>
+
+        <div class="modal-seccion-acordes">
+          <div class="modal-acordes-cab">
+            <span class="acordes-titulo">Acordes Principales</span>
+            <span class="acordes-sub">Pirámide olfativa 1.1</span>
+          </div>
+          <div class="modal-acordes-pila">
+            ${renderizarAcordes(p.acordes)}
+          </div>
+        </div>
+
+        <div class="modal-seccion-compra">
+          <span class="modal-label-presentacion">Selecciona presentación:</span>
+          <div class="modal-tallas-selector" role="group" aria-label="Presentación">
+            ${botonesTalla}
+          </div>
+
+          <div class="modal-precio-row">
+            <div class="modal-precio-wrap">
+              <span class="modal-precio-valor" id="modalPrecioValor">${cop(p.pres[t].precio)}</span>
+            </div>
+            <span class="modal-fijacion-tag">+7H Fijación Molecular</span>
+          </div>
+
+          <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  modal.hidden = false;
+  requestAnimationFrame(() => {
+    modal.classList.add("abierto");
+    document.body.style.overflow = "hidden";
+  });
+}
+
+function cambiarPerfumeModal(dir) {
+  if (perfumeModalActual === null || animandoCambioModal) return;
+  animandoCambioModal = true;
+
+  const total = productos.length;
+  let siguiente = (perfumeModalActual + dir + total) % total;
+
+  abrirModalPerfume(siguiente, dir);
+
+  setTimeout(() => {
+    animandoCambioModal = false;
+  }, 420);
+}
+
+function cerrarModalPerfume() {
+  const modal = $("#modal-perfume");
+  if (!modal) return;
+  modal.classList.remove("abierto");
+  document.body.style.overflow = "";
+  setTimeout(() => {
+    modal.hidden = true;
+    perfumeModalActual = null;
+  }, 300);
+}
+
+// ============ MANEJADOR GLOBAL DE CLICS ============
+document.addEventListener("click", (e) => {
+  // 1. Abrir modal al hacer clic en foto o título de tarjeta
+  const abrir = e.target.closest("[data-abrir]");
+  if (abrir) {
+    const id = +abrir.dataset.abrir;
+    abrirModalPerfume(id, 0);
+    return;
+  }
+
+  // 2. Cambio de presentación en tarjeta principal
+  const t = e.target.closest(".talla");
+  if (t) {
+    elegida[t.dataset.id] = +t.dataset.t;
+    pintar();
+    return;
+  }
+
+  // 3. Cambio de presentación dentro del modal
+  const mt = e.target.closest("[data-modal-talla]");
+  if (mt && perfumeModalActual !== null) {
+    const idxTalla = +mt.dataset.modalTalla;
+    elegida[perfumeModalActual] = idxTalla;
+    
+    // Actualizar botones de talla en modal
+    document.querySelectorAll("[data-modal-talla]").forEach((b, i) => {
+      b.classList.toggle("activo", i === idxTalla);
+    });
+
+    // Actualizar precio en modal con pulso elegante
+    const p = productos[perfumeModalActual];
+    const precioEl = $("#modalPrecioValor");
+    if (precioEl) {
+      precioEl.textContent = cop(p.pres[idxTalla].precio);
+      precioEl.classList.remove("pulso-precio");
+      void precioEl.offsetWidth; // Forzar reflow
+      precioEl.classList.add("pulso-precio");
     }
-  }));
 
-// ============ CARRITO ============
+    // Reflejar en tarjeta de fondo
+    pintar();
+    return;
+  }
+
+  // 4. Agregar al carrito desde tarjeta principal
+  const a = e.target.closest("[data-add]");
+  if (a) {
+    const p = productos[+a.dataset.add], x = p.pres[elegida[p.id] ?? 0];
+    carrito.push({ nombre: p.marca + " " + p.nombre, pres: x.n, precio: x.precio });
+    pintarCarrito();
+    $("#panel").hidden = false;
+    return;
+  }
+
+  // 5. Agregar al carrito desde el modal
+  const ma = e.target.closest("[data-modal-add]");
+  if (ma && perfumeModalActual !== null) {
+    const p = productos[perfumeModalActual], x = p.pres[elegida[p.id] ?? 0];
+    carrito.push({ nombre: p.marca + " " + p.nombre, pres: x.n, precio: x.precio });
+    pintarCarrito();
+    
+    // Efecto visual de agregado
+    const btnAdd = $("#modalBtnAdd");
+    if (btnAdd) {
+      const origText = btnAdd.textContent;
+      btnAdd.textContent = "Agregado al carrito";
+      btnAdd.style.background = "linear-gradient(120deg, #d4af6a, #ffffff)";
+      setTimeout(() => {
+        btnAdd.textContent = origText;
+        btnAdd.style.background = "";
+      }, 1200);
+    }
+
+    $("#panel").hidden = false;
+    return;
+  }
+
+  // 6. Navegación en modal (anterior / siguiente)
+  if (e.target.closest("#modalPrev")) {
+    cambiarPerfumeModal(-1);
+    return;
+  }
+  if (e.target.closest("#modalNext")) {
+    cambiarPerfumeModal(1);
+    return;
+  }
+
+  // 7. Cerrar modal (botón o clic en backdrop exterior)
+  if (e.target.closest("#cerrarModal") || e.target.id === "modal-perfume") {
+    cerrarModalPerfume();
+    return;
+  }
+
+  // 8. Flechas de navegación de carruseles con animación sedosa
+  const flecha = e.target.closest(".flecha-carrusel");
+  if (flecha) {
+    const fila = flecha.closest(".fila-categoria");
+    const pista = fila ? fila.querySelector(".carrusel-pista") : null;
+    if (pista) {
+      const dir = flecha.classList.contains("flecha-prev") ? -1 : 1;
+      desplazarCarruselSuave(pista, dir);
+    }
+    return;
+  }
+});
+
+// Teclado: accesibilidad para cerrar con Escape o navegar con Flechas
+document.addEventListener("keydown", (e) => {
+  const modal = $("#modal-perfume");
+  if (!modal || modal.hidden || !modal.classList.contains("abierto")) return;
+
+  if (e.key === "Escape") {
+    cerrarModalPerfume();
+  } else if (e.key === "ArrowLeft") {
+    cambiarPerfumeModal(-1);
+  } else if (e.key === "ArrowRight") {
+    cambiarPerfumeModal(1);
+  }
+});
+
+// Búsqueda
+$("#buscar").addEventListener("input", (e) => {
+  texto = e.target.value;
+  pintar();
+});
+
+// ============ CARRITO Y CÁLCULO DE PROMOCIONES ============
 function pintarCarrito() {
-  const n = carrito.length, r = recargo(n);
+  const n = carrito.length;
   $("#contador").textContent = n;
+  
+  // Descuento por combo de decants de 10 ml: cada 3 unidades descuenta $5.000 COP
+  const decants10 = carrito.filter(it => it.pres.includes("10 ml")).length;
+  let comboDescuento = Math.floor(decants10 / 3) * 5000;
+  
+  let subtotal = carrito.reduce((s, it) => s + it.precio, 0);
+  
+  // Descuento por volumen mayorista en 6 o más productos
+  let descVolumen = 0;
+  if (n >= 10) {
+    descVolumen = Math.round(subtotal * 0.15);
+  } else if (n >= 6) {
+    descVolumen = Math.round(subtotal * 0.10);
+  }
+  
+  let descuentoTotal = Math.max(comboDescuento, descVolumen);
+  let total = Math.max(0, subtotal - descuentoTotal);
+  
   $("#items").innerHTML = n ? carrito.map((it, i) => `<li>
-    <span>${esc(it.nombre)} · ${it.pres}<br><strong>${cop(it.base + r)}</strong></span>
+    <span>${esc(it.nombre)} · ${it.pres}<br><strong>${cop(it.precio)}</strong></span>
     <button data-quitar="${i}">Quitar</button></li>`).join("") : "<li>Tu carrito está vacío.</li>";
-  const total = carrito.reduce((s, it) => s + it.base + r, 0);
+  
   $("#total").textContent = cop(total);
-  $("#nota").textContent = n > 10 ? "Mejor precio por volumen aplicado." : n > 5 ? "Precio por volumen aplicado. Con 11 o más baja aún más."
-    : n ? "Con 6 o más productos baja el precio de cada uno." : "";
-  const msg = "Hola L-air, quiero pedir:\n" + carrito.map((it) => `• ${it.nombre} (${it.pres}) ${cop(it.base + r)}`).join("\n") + `\nTotal: ${cop(total)}`;
+  
+  let nota = "";
+  if (descuentoTotal > 0) {
+    nota = `Descuento especial aplicado: -${cop(descuentoTotal)}.`;
+  } else if (decants10 === 2) {
+    nota = "Agrega 1 decant de 10 ml más para activar el Combo 3 por $40.000 COP.";
+  } else if (n >= 4 && n < 6) {
+    nota = "Lleva 6 o más productos y obtén un 10% de descuento adicional.";
+  }
+  $("#nota").textContent = nota;
+  
+  const msg = "Hola, quiero hacer el siguiente pedido:\n\n" + 
+    carrito.map((it) => `• ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n") + 
+    (descuentoTotal > 0 ? `\nDescuento aplicado: -${cop(descuentoTotal)}` : "") +
+    `\n\nTotal a pagar: ${cop(total)}\n\n¿Me confirman disponibilidad y medios de pago (Nequi/Daviplata)?`;
+  
   $("#pedir").href = n ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}` : "#";
   $("#pedir").hidden = !n;
   pintar();
 }
+
 $("#abrirCarrito").addEventListener("click", () => ($("#panel").hidden = false));
 $("#cerrarCarrito").addEventListener("click", () => ($("#panel").hidden = true));
 $("#items").addEventListener("click", (e) => {

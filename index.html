@@ -8,37 +8,36 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=lujo13">
 </head>
 <body>
   <canvas id="nebulosa" aria-hidden="true"></canvas>
   <canvas id="estrellas" aria-hidden="true"></canvas>
 
-  <p class="aviso">Entre más llevas, menos pagas por cada perfume</p>
+  <p class="aviso">Decants de 5 ml, 10 ml y frascos completos · Entre más llevas, menos pagas</p>
 
   <header class="cabecera">
     <nav class="menu" aria-label="Principal">
       <div class="menu-item">
         <a href="#hombre" aria-haspopup="true">Hombre</a>
         <div class="desplegable">
-          <a href="#hombre" data-genero="H" data-cat="todos">Ver todos</a>
-          <a href="#hombre" data-genero="H" data-cat="arabe">Árabes</a>
-          <a href="#hombre" data-genero="H" data-cat="disenador">Diseñador</a>
-          <a href="#hombre" data-genero="H" data-cat="nicho">Nicho</a>
-          <a href="#hombre" data-genero="H" data-cat="single">Presentación single</a>
+          <a href="#hombre">Ver todo Caballero</a>
+          <a href="#fila-H-arabe">Árabes</a>
+          <a href="#fila-H-disenador">Diseñador</a>
+          <a href="#fila-H-nicho">Nicho</a>
         </div>
       </div>
       <div class="menu-item">
         <a href="#mujer" aria-haspopup="true">Mujer</a>
         <div class="desplegable">
-          <a href="#mujer" data-genero="D" data-cat="todos">Ver todos</a>
-          <a href="#mujer" data-genero="D" data-cat="arabe">Árabes</a>
-          <a href="#mujer" data-genero="D" data-cat="disenador">Diseñador</a>
-          <a href="#mujer" data-genero="D" data-cat="nicho">Nicho</a>
-          <a href="#mujer" data-genero="D" data-cat="single">Presentación single</a>
+          <a href="#mujer">Ver todo Dama</a>
+          <a href="#fila-D-arabe">Árabes</a>
+          <a href="#fila-D-disenador">Diseñador</a>
+          <a href="#fila-D-nicho">Nicho</a>
         </div>
       </div>
-      <a href="#decants">Descuentos</a>
+      <a href="#evidencia-molecular">Fijación +7H</a>
+      <a href="#decants">Precios y Combos</a>
     </nav>
     <a class="logo" href="#inicio">L-air</a>
     <button class="carrito-btn" id="abrirCarrito" aria-label="Abrir carrito">Carrito <span id="contador">0</span></button>
@@ -48,10 +47,10 @@
     <section class="hero">
       <div class="hero-texto">
         <h1>El aroma que<br>entra antes<br>que tú.</h1>
-        <p>Fragancias árabes, de diseñador y de nicho. Elige el frasco completo o una presentación single de 30, 50 y 100 ml.</p>
+        <p>Fragancias árabes, de diseñador y de nicho. Elige el frasco completo de 100 ml o decants de 10 ml y 5 ml.</p>
         <div class="hero-acciones">
           <a class="btn" href="#hombre">Ver perfumes</a>
-          <a class="btn btn-claro" href="#decants">Cuánto cuesta llevar más</a>
+          <a class="btn btn-claro" href="#decants">Precios y Combos</a>
         </div>
       </div>
       <div class="arco" aria-hidden="true">
@@ -73,47 +72,154 @@
 
     <div class="cinta" aria-hidden="true">
       <div class="cinta-pista">
-        <span>Lattafa</span><span>Armaf</span><span>Dior</span><span>Creed</span><span>Chanel</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Al Haramain</span><span>Valentino</span><span>Versace</span><span>Giorgio Armani</span>
-        <span>Lattafa</span><span>Armaf</span><span>Dior</span><span>Creed</span><span>Chanel</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Al Haramain</span><span>Valentino</span><span>Versace</span><span>Giorgio Armani</span>
+        <span>Lattafa</span><span>Armaf</span><span>Al Haramain</span><span>Rasasi</span><span>Bharara</span><span>Dior</span><span>Chanel</span><span>Creed</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Giorgio Armani</span><span>Versace</span><span>Valentino</span><span>Xerjoff</span><span>Parfums de Marly</span><span>Maison Francis Kurkdjian</span><span>Lancôme</span><span>Moschino</span><span>Victoria's Secret</span><span>Ariana Grande</span><span>Montblanc</span><span>Lacoste</span>
+        <span>Lattafa</span><span>Armaf</span><span>Al Haramain</span><span>Rasasi</span><span>Bharara</span><span>Dior</span><span>Chanel</span><span>Creed</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Giorgio Armani</span><span>Versace</span><span>Valentino</span><span>Xerjoff</span><span>Parfums de Marly</span><span>Maison Francis Kurkdjian</span><span>Lancôme</span><span>Moschino</span><span>Victoria's Secret</span><span>Ariana Grande</span><span>Montblanc</span><span>Lacoste</span>
       </div>
     </div>
 
     <section class="seccion buscador" id="categorias">
       <h2 class="titulo">Encuentra tu aroma</h2>
-      <input id="buscar" class="buscar" type="search" placeholder="Busca por marca o nombre">
+      <input id="buscar" class="buscar" type="search" placeholder="Busca por marca o nombre (ej. Sauvage, Yara, Khamrah...)">
+      <div id="busqueda-resultados" class="busqueda-resultados" hidden>
+        <p class="sub" id="busqueda-conteo"></p>
+        <div class="grilla" id="grilla-busqueda"></div>
+      </div>
     </section>
 
     <section class="seccion" id="hombre">
       <h2 class="titulo">Caballero</h2>
       <div class="chips" data-genero="H" role="group" aria-label="Categorías de caballero">
-        <button class="chip activo" data-cat="todos">Todos</button>
-        <button class="chip" data-cat="arabe">Árabes</button>
-        <button class="chip" data-cat="disenador">Diseñador</button>
-        <button class="chip" data-cat="nicho">Nicho</button>
-        <button class="chip" data-cat="single">Single</button>
+        <a class="chip" href="#fila-H-arabe">✦ Árabes</a>
+        <a class="chip" href="#fila-H-disenador">✦ Diseñador</a>
+        <a class="chip" href="#fila-H-nicho">✦ Nicho</a>
       </div>
-      <div class="grilla" id="grilla-H"></div>
+
+      <div class="fila-categoria" id="fila-H-arabe">
+        <div class="fila-cabecera">
+          <div>
+            <h3>Colección Árabe</h3>
+            <span class="subtitulo-fila">Tendencias virales, gran proyección y fijación</span>
+          </div>
+          <div class="fila-nav">
+            <button class="flecha-carrusel flecha-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="flecha-carrusel flecha-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="carrusel-wrap">
+          <div class="carrusel-pista" id="carrusel-H-arabe"></div>
+        </div>
+      </div>
+
+      <div class="fila-categoria" id="fila-H-disenador">
+        <div class="fila-cabecera">
+          <div>
+            <h3>Diseñador Clásicos</h3>
+            <span class="subtitulo-fila">Elegancia internacional y las casas más icónicas</span>
+          </div>
+          <div class="fila-nav">
+            <button class="flecha-carrusel flecha-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="flecha-carrusel flecha-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="carrusel-wrap">
+          <div class="carrusel-pista" id="carrusel-H-disenador"></div>
+        </div>
+      </div>
+
+      <div class="fila-categoria" id="fila-H-nicho">
+        <div class="fila-cabecera">
+          <div>
+            <h3>Alta Gama & Nicho</h3>
+            <span class="subtitulo-fila">Aromas exclusivos de autor y materias primas de lujo</span>
+          </div>
+          <div class="fila-nav">
+            <button class="flecha-carrusel flecha-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="flecha-carrusel flecha-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="carrusel-wrap">
+          <div class="carrusel-pista" id="carrusel-H-nicho"></div>
+        </div>
+      </div>
     </section>
 
     <section class="seccion" id="mujer">
       <h2 class="titulo">Dama</h2>
       <div class="chips" data-genero="D" role="group" aria-label="Categorías de dama">
-        <button class="chip activo" data-cat="todos">Todos</button>
-        <button class="chip" data-cat="arabe">Árabes</button>
-        <button class="chip" data-cat="disenador">Diseñador</button>
-        <button class="chip" data-cat="nicho">Nicho</button>
-        <button class="chip" data-cat="single">Single</button>
+        <a class="chip" href="#fila-D-arabe">✦ Árabes</a>
+        <a class="chip" href="#fila-D-disenador">✦ Diseñador</a>
+        <a class="chip" href="#fila-D-nicho">✦ Nicho</a>
       </div>
-      <div class="grilla" id="grilla-D"></div>
+
+      <div class="fila-categoria" id="fila-D-arabe">
+        <div class="fila-cabecera">
+          <div>
+            <h3>Colección Árabe & Tendencias</h3>
+            <span class="subtitulo-fila">Aromas dulces, avainillados y virales</span>
+          </div>
+          <div class="fila-nav">
+            <button class="flecha-carrusel flecha-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="flecha-carrusel flecha-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="carrusel-wrap">
+          <div class="carrusel-pista" id="carrusel-D-arabe"></div>
+        </div>
+      </div>
+
+      <div class="fila-categoria" id="fila-D-disenador">
+        <div class="fila-cabecera">
+          <div>
+            <h3>Diseñador Internacional</h3>
+            <span class="subtitulo-fila">Las firmas femeninas más codiciadas y elegantes</span>
+          </div>
+          <div class="fila-nav">
+            <button class="flecha-carrusel flecha-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="flecha-carrusel flecha-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="carrusel-wrap">
+          <div class="carrusel-pista" id="carrusel-D-disenador"></div>
+        </div>
+      </div>
+
+      <div class="fila-categoria" id="fila-D-nicho">
+        <div class="fila-cabecera">
+          <div>
+            <h3>Alta Gama & Nicho</h3>
+            <span class="subtitulo-fila">Joyas olfativas de alta distinción y duración extrema</span>
+          </div>
+          <div class="fila-nav">
+            <button class="flecha-carrusel flecha-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="flecha-carrusel flecha-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="carrusel-wrap">
+          <div class="carrusel-pista" id="carrusel-D-nicho"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner-molecular" id="evidencia-molecular">
+      <div class="molecular-caja">
+        <span class="molecular-tag">+7 HORAS DE FIJACIÓN EN LA PIEL</span>
+        <h2>La ciencia detrás de nuestro aroma</h2>
+        <p>Nuestros decants no son simples divisiones de frasco. Cada unidad está formulada con nuestro refuerzo molecular de fijación y proyección (Ambroxan + Hedione) para garantizar <strong>más de 7 horas de duración real en la piel</strong>, manteniendo el aroma limpio y sin alterar las notas originales.</p>
+        <div class="molecular-puntos">
+          <div class="punto"><strong>Hedione (Firmenich)</strong><span>Mayor proyección aérea y estela radiante</span></div>
+          <div class="punto"><strong>Ambroxan Puro</strong><span>Fijación profunda que se adhiere a la piel</span></div>
+          <div class="punto"><strong>Iso E Super (IFF)</strong><span>Aura amaderada y suavidad sedosa</span></div>
+        </div>
+      </div>
     </section>
 
     <section class="decants" id="decants">
-      <h2 class="titulo">Entre más llevas, menos pagas</h2>
-      <p class="sub">El valor de cada perfume baja solo según la cantidad que agregues al carrito.</p>
+      <h2 class="titulo">Precios y Presentaciones</h2>
+      <p class="sub">Elige el formato perfecto para ti. Lleva decants individuales o aprovecha los combos especiales.</p>
       <ul class="tamanos">
-        <li><strong>1 a 5</strong><span>Precio normal</span></li>
-        <li><strong>6 a 10</strong><span>Precio por volumen</span></li>
-        <li><strong>11 o más</strong><span>El mejor precio</span></li>
+        <li><strong>$15.000</strong><span>Decant 10 ml<br>130 atomizaciones (1 mes de uso)</span></li>
+        <li><strong>$40.000</strong><span>Combo 3 Decants 10 ml<br>Ahorras $5.000 COP</span></li>
+        <li><strong>$75.000</strong><span>Frasco 100 ml Completo<br>Presentación de lujo 1.1</span></li>
       </ul>
     </section>
 
@@ -144,8 +250,26 @@
     <p class="total">Total: <strong id="total">$0</strong></p>
   </aside>
 
-  <script src="fondo.js"></script>
+  <!-- Modal de Detalle de Perfume: Acordes Olfativos, Precios y Compra Directa -->
+  <div id="modal-perfume" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detalle del perfume" hidden>
+    <div class="modal-caja">
+      <button class="modal-cerrar" id="cerrarModal" aria-label="Cerrar ventana">✕</button>
+      
+      <button class="modal-nav modal-nav-prev" id="modalPrev" aria-label="Perfume anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="modal-nav modal-nav-next" id="modalNext" aria-label="Siguiente perfume">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <div class="modal-contenido" id="modalContenido">
+        <!-- Renderizado dinámicamente por script.js -->
+      </div>
+    </div>
+  </div>
+
+  <script src="fondo.js?v=lujo4"></script>
   <script src="productos.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=lujo14"></script>
 </body>
 </html>
