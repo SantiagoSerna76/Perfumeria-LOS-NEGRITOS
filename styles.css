@@ -268,7 +268,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   opacity: 0;
   pointer-events: none;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 14, 20, 0.95);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7), 0 0 10px rgba(212, 175, 106, 0.25);
   z-index: 2;
 }
@@ -502,13 +502,13 @@ body::before, body::after { display: none !important; }
 }
 
 .aviso { background: rgba(5, 5, 8, .75); }
-.cabecera { background: rgba(5, 5, 8, .75); backdrop-filter: blur(8px); }
+.cabecera { background: rgba(11, 8, 16, 0.96); }
 .hero { background: radial-gradient(ellipse at 75% 45%, rgba(212, 175, 106, .14), transparent 62%); border-bottom: 0; }
 .arco-int { background: linear-gradient(180deg, rgba(23, 19, 13, .8), rgba(5, 5, 8, .9)); }
-.cinta { background: rgba(5, 5, 8, .6); backdrop-filter: blur(4px); }
-.tarjeta { background: rgba(14, 11, 16, .7); backdrop-filter: blur(4px); }
+.cinta { background: rgba(10, 8, 12, 0.92); }
+.tarjeta { background: rgba(18, 15, 20, 0.94); border: 1px solid rgba(212, 175, 106, 0.22); content-visibility: auto; contain-intrinsic-size: 240px 390px; }
 .tarjeta::before { display: none; }
-.decants { background: rgba(5, 5, 8, .6); backdrop-filter: blur(4px); }
+.decants { background: rgba(10, 8, 12, 0.94); border: 1px solid rgba(212, 175, 106, 0.15); }
 .tamanos li { background: rgba(5, 5, 8, .65); }
 .buscar, .club input { background: rgba(5, 5, 8, .6); }
 .pie { background: rgba(5, 5, 8, .85); }
@@ -964,4 +964,13 @@ body::before, body::after { display: none !important; }
   .modal-precio-valor {
     font-size: 1.6rem;
   }
+}
+
+/* Hardware acceleration carrusel */
+.carrusel-pista {
+  transform: translateZ(0);
+  will-change: scroll-position;
+}
+.tarjeta {
+  transform: translateZ(0);
 }

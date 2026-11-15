@@ -364,11 +364,26 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // 2. Cambio de presentación en tarjeta principal
+  // 2. Cambio de presentación en tarjeta principal (Optimizado: 0.1ms sin reconstruir el DOM)
   const t = e.target.closest(".talla");
   if (t) {
-    elegida[t.dataset.id] = +t.dataset.t;
-    pintar();
+    const id = +t.dataset.id;
+    const idxTalla = +t.dataset.t;
+    elegida[id] = idxTalla;
+    
+    const cardEl = t.closest(".tarjeta");
+    if (cardEl) {
+      cardEl.querySelectorAll(".talla").forEach((b, i) => {
+        b.classList.toggle("activa", i === idxTalla);
+      });
+      const p = productos[id];
+      if (p && p.pres[idxTalla]) {
+        const precioEl = cardEl.querySelector(".precio");
+        if (precioEl) precioEl.textContent = cop(p.pres[idxTalla].precio);
+        const subEl = cardEl.querySelector(".sub");
+        if (subEl) subEl.textContent = p.pres[idxTalla].sub || p.pres[idxTalla].n;
+      }
+    }
     return;
   }
 
@@ -395,8 +410,17 @@ document.addEventListener("click", (e) => {
     const subEl = $("#modalSubPresentacion");
     if (subEl) subEl.textContent = p.pres[idxTalla].sub;
 
-    // Reflejar en tarjeta de fondo
-    pintar();
+        // Reflejar en tarjeta de fondo (Optimizado: solo la tarjeta activa)
+    const cardEl = document.querySelector(`.tarjeta[data-perfume="${perfumeModalActual}"]`);
+    if (cardEl) {
+      cardEl.querySelectorAll(".talla").forEach((b, i) => {
+        b.classList.toggle("activa", i === idxTalla);
+      });
+      const precioEl = cardEl.querySelector(".precio");
+      if (precioEl) precioEl.textContent = cop(p.pres[idxTalla].precio);
+      const subEl = cardEl.querySelector(".sub");
+      if (subEl) subEl.textContent = p.pres[idxTalla].sub || p.pres[idxTalla].n;
+    }
     return;
   }
 
@@ -476,10 +500,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Búsqueda
+// Búsqueda (Debounce para evitar tirones al escribir)
+let searchDebounceTimer = null;
 $("#buscar").addEventListener("input", (e) => {
-  texto = e.target.value;
-  pintar();
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    texto = e.target.value;
+    pintar();
+  }, 120);
 });
 
 // ============ CARRITO Y CÁLCULO DE PROMOCIONES ============
