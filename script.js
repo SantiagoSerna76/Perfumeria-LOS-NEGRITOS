@@ -434,11 +434,11 @@ document.addEventListener("click", (e) => {
   }
 
   // 6. Navegación en modal (anterior / siguiente)
-  if (e.target.closest("#modalPrev")) {
+  if (e.target.closest("#modalPrev") || e.target.closest("#modalPrevMini")) {
     cambiarPerfumeModal(-1);
     return;
   }
-  if (e.target.closest("#modalNext")) {
+  if (e.target.closest("#modalNext") || e.target.closest("#modalNextMini")) {
     cambiarPerfumeModal(1);
     return;
   }

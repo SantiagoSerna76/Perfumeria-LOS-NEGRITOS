@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=lujo13">
+  <link rel="stylesheet" href="styles.css?v=20261115_v1">
 </head>
 <body>
   <canvas id="nebulosa" aria-hidden="true"></canvas>
@@ -262,15 +262,25 @@
 
   <!-- Modal de Detalle de Perfume: Acordes Olfativos, Precios y Compra Directa -->
   <div id="modal-perfume" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detalle del perfume" hidden>
+    <!-- Botones laterales flotantes en el overlay (pantallas medianas y grandes) -->
+    <button class="modal-nav modal-nav-prev" id="modalPrev" aria-label="Perfume anterior" title="Perfume anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="modal-nav modal-nav-next" id="modalNext" aria-label="Siguiente perfume" title="Siguiente perfume">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
     <div class="modal-caja">
-      <button class="modal-cerrar" id="cerrarModal" aria-label="Cerrar ventana">✕</button>
-      
-      <button class="modal-nav modal-nav-prev" id="modalPrev" aria-label="Perfume anterior">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <button class="modal-nav modal-nav-next" id="modalNext" aria-label="Siguiente perfume">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
+      <!-- Controles superiores: anterior, siguiente y cerrar -->
+      <div class="modal-controles-top">
+        <button class="modal-nav-mini" id="modalPrevMini" aria-label="Perfume anterior" title="Perfume anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="modal-nav-mini" id="modalNextMini" aria-label="Siguiente perfume" title="Siguiente perfume">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="modal-cerrar" id="cerrarModal" aria-label="Cerrar ventana" title="Cerrar ventana">✕</button>
+      </div>
 
       <div class="modal-contenido" id="modalContenido">
         <!-- Renderizado dinámicamente por script.js -->
@@ -280,6 +290,6 @@
 
   <script src="fondo.js?v=lujo6"></script>
   <script src="productos.js?v=20261115_v2"></script>
-  <script src="script.js?v=20261115_v3"></script>
+  <script src="script.js?v=20261115_v4"></script>
 </body>
 </html>
