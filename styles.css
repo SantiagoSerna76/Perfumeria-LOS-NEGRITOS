@@ -715,7 +715,7 @@ body::before, body::after { display: none !important; }
 
 .modal-rejilla {
   display: grid;
-  grid-template-columns: 210px 1fr;
+  grid-template-columns: 240px 1fr;
   gap: 1.6rem;
   align-items: start;
 }
@@ -803,22 +803,25 @@ body::before, body::after { display: none !important; }
   display: flex;
   gap: 0.35rem;
   width: 100%;
-  max-width: 220px;
+  max-width: 240px;
   justify-content: center;
 }
 .modal-tab-foto {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(212, 175, 106, 0.25);
   color: #c9bfb0;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 600;
-  padding: 0.35rem 0.2rem;
+  padding: 0.38rem 0.2rem;
   border-radius: 6px;
   cursor: pointer;
   text-align: center;
   transition: all 0.25s ease;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .modal-tab-foto:hover {
   border-color: var(--oro);
