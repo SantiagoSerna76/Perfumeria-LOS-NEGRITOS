@@ -81,7 +81,7 @@
   let w = 0, h = 0, estrellas = [], meteoros = [], proximoMeteoro = 1200, raf = null;
 
   function medir() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     w = window.innerWidth || document.documentElement.clientWidth || 1200;
     h = window.innerHeight || document.documentElement.clientHeight || 800;
 
@@ -89,7 +89,7 @@
     cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const n = Math.min(Math.floor((w * h) / 6500), 280);
+    const n = Math.min(Math.floor((w * h) / 7000), 240);
     estrellas = Array.from({ length: n }, (_, i) => ({
       x: Math.random() * w,
       y: Math.random() * h,
@@ -107,12 +107,23 @@
     });
   }
 
+  // Cubetas pre-asignadas para renderizado por lotes ultra-eficiente (0 micro-pausas)
+  const bucketsBlanco = [[], [], [], []];
+  const bucketsOro = [[], [], [], []];
+  const destellos = [];
+  const alphas = [0.4, 0.62, 0.82, 1.0];
+
   function dibujar(t) {
     ctx.clearRect(0, 0, w, h);
 
+    // Vaciar lotes sin crear nuevos arrays
+    bucketsBlanco[0].length = 0; bucketsBlanco[1].length = 0; bucketsBlanco[2].length = 0; bucketsBlanco[3].length = 0;
+    bucketsOro[0].length = 0; bucketsOro[1].length = 0; bucketsOro[2].length = 0; bucketsOro[3].length = 0;
+    destellos.length = 0;
+
+    // Actualizar física y clasificar en lotes de brillo
     for (let i = 0; i < estrellas.length; i++) {
       const s = estrellas[i];
-      // Movimiento continuo sin restricciones de sistema
       s.x += s.dx;
       s.y += s.dy;
       s.fase += s.vel;
@@ -121,27 +132,62 @@
       if (s.y < -20) s.y = h + 20;
 
       const brillo = 0.35 + 0.65 * Math.abs(Math.sin(s.fase));
-      const color = s.oro ? "241, 217, 160" : "255, 255, 255";
+      const bIdx = Math.min(3, Math.floor(brillo * 4));
 
-      ctx.globalAlpha = brillo;
-      ctx.fillStyle = `rgb(${color})`;
+      if (s.oro) {
+        bucketsOro[bIdx].push(s);
+      } else {
+        bucketsBlanco[bIdx].push(s);
+      }
+
+      if (s.destello) destellos.push(s);
+    }
+
+    // 1. Dibujar estrellas blancas agrupadas (solo 4 llamadas a fill() en vez de 200+)
+    ctx.fillStyle = "#ffffff";
+    for (let b = 0; b < 4; b++) {
+      const arr = bucketsBlanco[b];
+      if (!arr.length) continue;
+      ctx.globalAlpha = alphas[b];
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      for (let j = 0; j < arr.length; j++) {
+        const s = arr[j];
+        ctx.moveTo(s.x + s.r, s.y);
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      }
       ctx.fill();
+    }
 
-      // Cruz fina de luz para estrellas con destello
-      if (s.destello) {
-        const L = 8 + 8 * brillo;
-        ctx.globalAlpha = brillo * 0.55;
-        ctx.strokeStyle = `rgb(${color})`;
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
+    // 2. Dibujar estrellas doradas agrupadas
+    ctx.fillStyle = "rgb(241, 217, 160)";
+    for (let b = 0; b < 4; b++) {
+      const arr = bucketsOro[b];
+      if (!arr.length) continue;
+      ctx.globalAlpha = alphas[b];
+      ctx.beginPath();
+      for (let j = 0; j < arr.length; j++) {
+        const s = arr[j];
+        ctx.moveTo(s.x + s.r, s.y);
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // 3. Destellos luminosos en 1 solo trazo vectorizado
+    if (destellos.length) {
+      ctx.strokeStyle = "rgba(241, 217, 160, 0.75)";
+      ctx.lineWidth = 0.7;
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      for (let j = 0; j < destellos.length; j++) {
+        const s = destellos[j];
+        const L = 9 + 5 * Math.abs(Math.sin(s.fase));
         ctx.moveTo(s.x - L, s.y);
         ctx.lineTo(s.x + L, s.y);
         ctx.moveTo(s.x, s.y - L);
         ctx.lineTo(s.x, s.y + L);
-        ctx.stroke();
       }
+      ctx.stroke();
     }
 
     // Generar asteroides / estrellas fugaces más frecuentes pero elegantes (cada 2.2 a 4.2 segundos)
