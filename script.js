@@ -311,7 +311,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
               <span class="modal-precio-valor" id="modalPrecioValor">${cop(p.pres[t].precio)}</span>
               <span class="modal-sub-presentacion" id="modalSubPresentacion">${p.pres[t].sub}</span>
             </div>
-            <span class="modal-fijacion-tag">+7H Fijación Molecular</span>
+            <span class="modal-fijacion-tag">+8H Fijación Molecular</span>
           </div>
 
           <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
