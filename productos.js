@@ -2,8 +2,8 @@
 // Formato: [marca, nombre, género (H/D/U), precio frasco 100 ml base, tabla de singles, [acordes principales]]
 // Singles del proveedor [30 ml, 50 ml, 100 ml] — precio base sin ganancia (null = esa medida no existe)
 const SINGLES = [[9000, 12000, 20000], [10000, 15000, 26000], [12000, 17000, 28000], [8000, 11000, 20000], [9000, 12000, null], [10000, 15000, null], [9000, null, 20000], [8000, 12000, 20000]];
-const MARCAS_ARABES = ["Lattafa", "Armaf", "Ahli", "Al Haramain", "Bharara", "Rasasi", "Orientica", "Paris Corner"];
-const MARCAS_NICHO = ["Creed", "Xerjoff", "Parfums de Marly", "Maison Francis Kurkdjian", "Louis Vuitton", "Montale", "Initio", "Le Labo", "Bond"];
+const MARCAS_ARABES = ["Lattafa", "Armaf", "Afnan", "Ahli", "Al Haramain", "Bharara", "Rasasi", "Orientica", "Paris Corner", "Dumont Paris", "Rave"];
+const MARCAS_NICHO = ["Creed", "Xerjoff", "Parfums de Marly", "Maison Francis Kurkdjian", "Louis Vuitton", "Montale", "Initio", "Le Labo", "Bond", "Giardini di Toscana", "Lorenzo Pazzaglia"];
 
 // Paleta oficial de colores por acorde (fiel al Catálogo Hombre 2026 y estándares de perfumería)
 const PALETA_ACORDES = {
@@ -99,7 +99,7 @@ const CATALOGO = [
   ["Bharara", "King", "H", 60000, 0, ["afrutados", "dulce", "cítrico", "avainillado", "amaderado", "ámbar", "almizclado"]],
   ["Armaf", "Club de Nuit Intense Man", "H", 60000, 0, ["cítrico", "afrutados", "cuero", "amaderado", "ahumado", "aromático", "fresco", "almizclado"]],
   ["Armaf", "Odyssey Mandarin Sky", "H", 65000, 0, ["cítrico", "caramelo", "dulce", "aromático", "amaderado", "cálido especiado", "avainillado", "ámbar"]],
-  ["Armaf", "9pm", "H", 60000, 0, ["avainillado", "dulce", "afrutados", "cálido especiado", "canela", "aromático", "fresco especiado", "ámbar"]],
+  ["Afnan", "9pm", "H", 60000, 0, ["avainillado", "dulce", "afrutados", "cálido especiado", "canela", "aromático", "fresco especiado", "ámbar"]],
 
   // Diseñador Clásicos & Tendencias Internacionales
   ["Dior", "Sauvage", "H", 50000, 0, ["fresco especiado", "ámbar", "cítrico", "aromático", "almizclado", "amaderado", "herbal", "lavanda", "cálido especiado"]],
@@ -209,7 +209,7 @@ const CATALOGO = [
   ["Armaf", "Odyssey Marshmallow", "U", 65000, 0, ["dulce","avainillado","atalcado","lactónico","floral blanco"]],
   ["Lattafa", "Sehr", "U", 90000, 0, ["cálido especiado","avainillado","canela","ámbar","amaderado","dulce"]],
   ["Paris Corner", "Marshmallow Blush", "U", 80000, 0, ["dulce","atalcado","avainillado","lactónico","florales"]],
-  ["Armaf", "9pm Elixir", "H", 60000, 0, ["avainillado","dulce","cálido especiado","ámbar","canela","amaderado"]],
+  ["Afnan", "9pm Elixir", "H", 60000, 0, ["avainillado","dulce","cálido especiado","ámbar","canela","amaderado"]],
   ["Azzaro", "The Most Wanted", "H", 55000, 0, ["cálido especiado","dulce","amaderado","ámbar"]],
   ["Dior", "Sauvage Odyssee Rouge", "H", 50000, 0, ["cítrico","fresco especiado","amaderado","aromático","ámbar"]],
   ["Loewe", "Solo Loewe", "H", 55000, 0, ["cítrico","fresco especiado","aromático","amaderado","lavanda"]],
@@ -225,11 +225,11 @@ const CATALOGO = [
   ["Lattafa", "Musamam", "U", 80000, 0, ["amaderado","oud","cálido especiado","cítrico","ámbar","ahumado"]],
   ["Lattafa", "Afeef", "U", 100000, 0, ["floral blanco","dulce","afrutados","avainillado","ámbar","atalcado"]],
   ["Paco Rabanne", "Victory Absolu", "H", 50000, 0, ["avainillado","amaderado","cálido especiado","aromático","ámbar"]],
-  ["Armaf", "Nuit Sillage", "U", 60000, 0, ["cítrico","fresco especiado","aromático","amaderado","metálico"]],
-  ["Armaf", "Homme White", "H", 65000, 0, ["cítrico","aromático","fresco especiado","amaderado","verde"], true],
+  ["Armaf", "Club de Nuit Sillage", "U", 60000, 0, ["cítrico","fresco especiado","aromático","amaderado","metálico"]],
+  ["Armaf", "Odyssey Homme White", "H", 65000, 0, ["cítrico","aromático","fresco especiado","amaderado","verde"], true],
   ["Le Labo", "Bergamote 22", "U", 50000, 0, ["cítrico","aromático","amaderado","fresco especiado","florales"]],
   ["Versace", "Eros Energy", "H", 50000, 0, ["cítrico","aromático","fresco especiado","amaderado","verde"]],
-  ["Armaf", "9pm Rebel", "U", 60000, 0, ["afrutados","dulce","avainillado","fresco especiado","aromático"]],
+  ["Afnan", "9pm Rebel", "U", 60000, 0, ["afrutados","dulce","avainillado","fresco especiado","aromático"]],
   ["Giardini di Toscana", "Bianco Latte", "U", 65000, 0, ["avainillado","dulce","caramelo","lactónico","amielado"]],
   ["Lattafa", "Emeer", "U", 60000, 0, ["cítrico","aromático","amaderado","fresco especiado","ámbar"]],
   ["Lattafa", "Khamrah Dukhan", "U", 80000, 0, ["cálido especiado","ahumado","ámbar","avainillado","amaderado","canela"]],
@@ -330,14 +330,14 @@ const CATALOGO = [
   ["Lattafa", "Mallow Madness", "D", 75000, 0, ["dulce","avainillado","lactónico","atalcado","afrutados"]],
   ["Lattafa", "Choco Overdose", "D", 75000, 0, ["chocolate","cacao","dulce","avainillado","cálido especiado"]],
   ["Lattafa", "Whipped Pleasure", "D", 75000, 0, ["avainillado","lactónico","dulce","caramelo","almendrado"]],
-  ["Lattafa", "Yum Yum", "D", 65000, 0, ["dulce","lactónico","afrutados","avainillado","caramelo"]],
+  ["Armaf", "Yum Yum", "D", 65000, 0, ["dulce","lactónico","afrutados","avainillado","caramelo"]],
   ["Victoria's Secret", "Bombshell Paradise", "D", 50000, 0, ["tropical","afrutados","florales","cítrico","amaderado"]],
   ["Victoria's Secret", "Bombshell Seduction", "D", 50000, 0, ["florales","aromático","almizclado","herbal","fresco"]],
   ["Victoria's Secret", "Bombshell Gold", "D", 50000, 0, ["avainillado","dulce","florales","amaderado","ámbar"]],
   ["Victoria's Secret", "Bombshell", "D", 50000, null, ["afrutados","dulce","fresco","florales","cítrico"], true],
   ["Lancôme", "La Vida Bella Elixir", "D", 50000, 0, ["dulce","afrutados","avainillado","floral blanco","amaderado","cuero"]],
   ["Lattafa", "Musamam White Intense", "U", 80000, 0, ["cítrico","coco","amaderado","especiado suave","ámbar","almizclado"]],
-  ["Armaf", "9am Dive", "U", 60000, 6, ["cítrico","aromático","fresco especiado","marino","afrutados","amaderado"]],
+  ["Afnan", "9am Dive", "U", 60000, 6, ["cítrico","aromático","fresco especiado","marino","afrutados","amaderado"]],
   ["Diesel", "Diesel Plus Black Femenine", "D", 45000, null, ["afrutados","dulce","florales","avainillado","amaderado"]],
   ["Diesel", "Diesel Plus Femenine", "D", 45000, null, ["lactónico","dulce","avainillado","afrutados","floral blanco"]],
   ["Rave", "Now Women", "D", 55000, 0, ["afrutados","dulce","avainillado","florales","almizclado"]],
@@ -347,7 +347,7 @@ const CATALOGO = [
   ["Lattafa", "Mayar Natural", "D", 55000, 0, ["verde","afrutados","florales","acuático","cítrico"]],
   ["Lattafa", "Mayar", "D", 55000, null, ["afrutados","dulce","florales","fresco","rosas","almizclado"]],
   ["Armaf", "Odyssey Candee", "D", 65000, 0, ["dulce","caramelo","avainillado","afrutados","florales"]],
-  ["Armaf", "Nuit Intense Women", "D", 60000, 0, ["cálido especiado","rosas","pachulí","oud","avainillado","ámbar"]],
+  ["Armaf", "Club de Nuit Intense Woman", "D", 60000, 0, ["cálido especiado","rosas","pachulí","oud","avainillado","ámbar"]],
   ["Lattafa", "Eclaire", "D", 75000, 0, ["caramelo","dulce","lactónico","avainillado","miel"]],
   ["Ariana Grande", "Moonlight", "D", 50000, 0, ["dulce","afrutados","avainillado","atalcado","floral blanco"]],
   ["Jean Paul Gaultier", "Divine", "D", 50000, 0, ["marino","dulce","floral blanco","salado","amarillo florales"]],
@@ -367,7 +367,7 @@ const CATALOGO = [
   ["Jean Paul Gaultier", "La Belle", "D", 60000, null, ["avainillado","dulce","afrutados","ámbar","amaderado"]],
   ["Ariana Grande", "Cloud Pink", "D", 60000, null, ["dulce","avainillado","afrutados","coco","lactónico","almizclado"], true],
   ["Carolina Herrera", "Good Girl Dazzling Garden", "D", 50000, 0, ["floral blanco","dulce","avainillado","cacao","almendrado"]],
-  ["Armaf", "Nuit Women", "D", 60000, 0, ["cítrico","pachulí","floral blanco","dulce","rosas","amaderado"]],
+  ["Armaf", "Club de Nuit Woman", "D", 60000, 0, ["cítrico","pachulí","floral blanco","dulce","rosas","amaderado"]],
   ["Paris Hilton", "Gold Rush", "D", 50000, 0, ["dulce","avainillado","atalcado","cítrico","floral blanco"]],
   ["Bond", "Bleecker Street", "D", 80000, 0, ["verde","afrutados","amaderado","cálido especiado","caramelo","aromático"]],
   ["Calvin Klein", "CK In2U", "D", 55000, 0, ["cítrico","aromático","avainillado","fresco especiado","amaderado"], true],
