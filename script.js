@@ -2,9 +2,14 @@
 const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
 
 // ============ PROCESAMIENTO DE CATÁLOGO ============
-// Precios al detal: Frasco 1.1 = precio proveedor + $40.000 · Decants = precio proveedor + $20.000
-const GANANCIA_REPLICA = 40000;
-const GANANCIA_SINGLE = 20000;
+// Precios al detal: Frasco 1.1 = precio proveedor + $25.000
+// Decants proporcionales: 30 ml -> $25.000, 50 ml -> $35.000, 100 ml -> $45.000 (base proveedor 20k)
+const GANANCIA_REPLICA = 25000;
+const GANANCIA_DECANTS = {
+  "30 ml": 16000,
+  "50 ml": 23000,
+  "100 ml": 25000
+};
 
 const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
   const esNicho = MARCAS_NICHO.includes(marca);
@@ -26,7 +31,7 @@ const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes,
           corto: t,
           tipo: "decant",
           sub: "Decant atomizador " + t,
-          precio: base + GANANCIA_SINGLE
+          precio: base + (GANANCIA_DECANTS[t] || 20000)
         });
       }
     });
