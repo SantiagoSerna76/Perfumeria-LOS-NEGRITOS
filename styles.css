@@ -421,7 +421,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem clamp(1rem, 5vw, 4rem); font-size: .9rem; border-top: 1px solid var(--linea); background: var(--vino); }
 
 /* Carrito */
-.panel { position: fixed; top: 0; right: 0; z-index: 20; width: min(100%, 390px); height: 100%; overflow-y: auto; background: var(--noche); border-left: 1px solid var(--oro); padding: 1.2rem; box-shadow: -10px 0 40px rgba(0, 0, 0, .7); }
+.panel { position: fixed; top: 0; right: 0; z-index: 120; width: min(100%, 390px); height: 100%; overflow-y: auto; background: var(--noche); border-left: 1px solid var(--oro); padding: 1.2rem; box-shadow: -10px 0 40px rgba(0, 0, 0, .7); }
 .panel[hidden] { display: none; }
 .panel-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .panel-cab h2 { font-style: italic; color: var(--oro-claro); font-size: 1.5rem; }
@@ -512,7 +512,7 @@ body::before, body::after { display: none !important; }
 .tamanos li { background: rgba(5, 5, 8, .65); }
 .buscar, .club input { background: rgba(5, 5, 8, .6); }
 .pie { background: rgba(5, 5, 8, .85); }
-.panel { background: rgba(5, 5, 8, .97); z-index: 20; }
+.panel { background: rgba(5, 5, 8, .97); z-index: 120; }
 
 /* Fotos de perfume con fondo transparente */
 .tarjeta .foto img { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .65)); }

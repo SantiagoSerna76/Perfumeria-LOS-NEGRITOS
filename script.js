@@ -494,9 +494,9 @@ function pintarCarrito() {
   $("#total").textContent = cop(total);
   $("#nota").textContent = n >= 6 ? "¿Compras al por mayor? Escríbenos por WhatsApp y te damos precios especiales." : "";
 
-  const msg = "Hola, quiero hacer el siguiente pedido:\n\n" +
+  const msg = "Hola L-air, quiero cotizar y confirmar el siguiente pedido:\n\n" +
     carrito.map((it) => `• ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n") +
-    `\n\nTotal a pagar: ${cop(total)}\n\n¿Me confirman disponibilidad y medios de pago (Nequi/Daviplata)?`;
+    `\n\nTotal: ${cop(total)}\n\n📍 Ciudad de envío:\n👤 Nombre:\n\n¿Me confirman disponibilidad y medios de pago (Nequi / Daviplata / Contraentrega)?`;
 
   $("#pedir").href = n ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}` : "#";
   $("#pedir").hidden = !n;
