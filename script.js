@@ -103,17 +103,11 @@ function tarjeta(p) {
 
   const subTexto = p.pres[t].sub || p.pres[t].n;
 
-  const fotosP = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
-    { tipo: "estudio", label: "Frasco y Caja", url: `images/${p.slug}.webp` }
-  ];
-  const badgeMulti = fotosP.length > 1 ? `<span class="badge-multi-foto">✦ ${fotosP.length} Fotos</span>` : "";
-
   return `<article class="tarjeta" data-perfume="${p.id}">
-    <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas y galería de ${esc(p.marca + " " + p.nombre)}">
-      ${badgeMulti}
-      <img src="${fotosP[0].url}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
+    <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas de ${esc(p.marca + " " + p.nombre)}">
+      <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
       ${frasco}
-      <span class="foto-hint">✦ Ver fotos y notas</span>
+      <span class="foto-hint">✦ Ver notas</span>
     </div>
     <span class="marca">${esc(p.marca)}</span>
     <h3 data-abrir="${p.id}" class="tarjeta-titulo" role="button" tabindex="0" title="Ver notas y acordes">${esc(p.nombre)}</h3>
@@ -278,7 +272,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
     </button>`).join("");
 
   const fotosModal = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
-    { tipo: "estudio", label: "Frasco y Caja", url: `images/${p.slug}.webp` }
+    `images/${p.slug}.webp`
   ];
   fotoActivaModalIdx = 0;
 
@@ -288,9 +282,8 @@ function abrirModalPerfume(id, dirAnim = 0) {
     <div class="modal-rejilla ${animClase}">
       <div class="modal-col-visual">
         <div class="modal-galeria-wrap">
-          <div class="modal-foto-caja">
-            ${fotosModal.length > 1 ? `<span class="modal-foto-badge-tipo" id="modalFotoBadge">✦ ${esc(fotosModal[0].label)}</span>` : ""}
-            <img id="modalFotoImg" src="${fotosModal[0].url}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
+          <div class="modal-foto-caja ${fotosModal.length > 1 ? "con-galeria" : ""}" id="modalFotoCaja">
+            <img id="modalFotoImg" src="${fotosModal[0]}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
             ${frasco}
             ${fotosModal.length > 1 ? `
               <button class="modal-foto-flecha modal-foto-flecha-prev" id="modalFotoPrev" aria-label="Foto anterior" title="Foto anterior">‹</button>
@@ -298,11 +291,9 @@ function abrirModalPerfume(id, dirAnim = 0) {
             ` : ""}
           </div>
           ${fotosModal.length > 1 ? `
-            <div class="modal-galeria-tabs" id="modalGaleriaTabs" role="tablist">
-              ${fotosModal.map((f, i) => `
-                <button class="modal-tab-foto ${i === 0 ? "activa" : ""}" data-idx-foto="${i}">
-                  ${esc(f.label)}
-                </button>
+            <div class="modal-dots-bar" id="modalDotsBar" role="tablist">
+              ${fotosModal.map((_, i) => `
+                <span class="modal-dot ${i === 0 ? "activa" : ""}" data-idx-foto="${i}" title="Foto ${i + 1}"></span>
               `).join("")}
             </div>
           ` : ""}
@@ -387,30 +378,26 @@ function cambiarFotoModal(idx) {
   const p = productos[perfumeModalActual];
   if (!p) return;
   const fotos = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
-    { tipo: "estudio", label: "Frasco y Caja", url: `images/${p.slug}.webp` }
+    `images/${p.slug}.webp`
   ];
   if (!fotos || fotos.length <= 1) return;
   const total = fotos.length;
   fotoActivaModalIdx = (idx + total) % total;
 
   const imgEl = $("#modalFotoImg");
-  const badgeEl = $("#modalFotoBadge");
-  const tabs = document.querySelectorAll(".modal-tab-foto");
+  const dots = document.querySelectorAll(".modal-dot");
 
   if (imgEl) {
-    imgEl.style.opacity = "0.2";
+    imgEl.style.opacity = "0.15";
     imgEl.style.transform = "scale(0.96)";
     setTimeout(() => {
-      imgEl.src = fotos[fotoActivaModalIdx].url;
+      imgEl.src = fotos[fotoActivaModalIdx];
       imgEl.style.opacity = "1";
       imgEl.style.transform = "scale(1)";
     }, 120);
   }
-  if (badgeEl) {
-    badgeEl.textContent = `✦ ${fotos[fotoActivaModalIdx].label}`;
-  }
-  tabs.forEach((t, i) => {
-    t.classList.toggle("activa", i === fotoActivaModalIdx);
+  dots.forEach((d, i) => {
+    d.classList.toggle("activa", i === fotoActivaModalIdx);
   });
 }
 
@@ -517,17 +504,17 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // 5.5 Galería de fotos en modal: cambio por tab o flechas
-  const tabF = e.target.closest("[data-idx-foto]");
-  if (tabF) {
-    cambiarFotoModal(+tabF.dataset.idxFoto);
+  // 5.5 Galería de fotos en modal: cambio por puntos, flechas o clic en imagen
+  const dotF = e.target.closest("[data-idx-foto]");
+  if (dotF) {
+    cambiarFotoModal(+dotF.dataset.idxFoto);
     return;
   }
   if (e.target.closest("#modalFotoPrev")) {
     cambiarFotoModal(fotoActivaModalIdx - 1);
     return;
   }
-  if (e.target.closest("#modalFotoNext")) {
+  if (e.target.closest("#modalFotoNext") || e.target.closest("#modalFotoImg")) {
     cambiarFotoModal(fotoActivaModalIdx + 1);
     return;
   }
