@@ -104,7 +104,7 @@ function tarjeta(p) {
 
   return `<article class="tarjeta" data-perfume="${p.id}">
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas y acordes de ${esc(p.marca + " " + p.nombre)}">
-      <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">
+      <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
       ${frasco}
       <span class="foto-hint">✦ Ver notas</span>
     </div>
@@ -276,7 +276,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
     <div class="modal-rejilla ${animClase}">
       <div class="modal-col-visual">
         <div class="modal-foto-caja">
-          <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" onerror="this.remove()">
+          <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
           ${frasco}
         </div>
         <div class="modal-badges">
