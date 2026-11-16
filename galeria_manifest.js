@@ -56,9 +56,9 @@ const GALERIA_FOTOS = {
     "images/lattafa-asad.webp",
     "images/lattafa-asad-2.webp"
   ],
-  "lattafa-bade-e-al-oud-amethyst": [
-    "images/lattafa-bade-e-al-oud-amethyst.webp",
-    "images/lattafa-bade-e-al-oud-amethyst-2.webp"
+  "lattafa-amatista": [
+    "images/lattafa-amatista.webp",
+    "images/lattafa-amatista-2.webp"
   ],
   "lattafa-emeer": [
     "images/lattafa-emeer.webp",
