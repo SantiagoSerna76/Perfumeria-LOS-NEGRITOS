@@ -50,7 +50,7 @@ const GALERIA_FOTOS = {
   "orientica-velvet-gold": ["images/orientica-velvet-gold.webp", "images/orientica-velvet-gold-2.webp"],
   "rasasi-hawas-elixir": ["images/rasasi-hawas-elixir.webp", "images/rasasi-hawas-elixir-mano.webp"],
   "rasasi-hawas-fire": ["images/rasasi-hawas-fire.webp", "images/rasasi-hawas-fire-mano.webp"],
-  "rasasi-hawas-for-him": ["images/rasasi-hawas-for-him.webp", "images/rasasi-hawas-for-him-mano.webp"],
+  "rasasi-hawas-for-him": ["images/rasasi-hawas-for-him.webp", "images/rasasi-hawas-for-him-2.webp", "images/rasasi-hawas-for-him-mano.webp"],
   "rasasi-hawas-ice": ["images/rasasi-hawas-ice.webp", "images/rasasi-hawas-ice-2.webp", "images/rasasi-hawas-ice-mano.webp"],
   "xerjoff-erba-pura": ["images/xerjoff-erba-pura.webp", "images/xerjoff-erba-pura-2.webp"]
 };
