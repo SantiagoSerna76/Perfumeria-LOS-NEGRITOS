@@ -4,7 +4,7 @@
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
-  "afnan-9pm": ["images/afnan-9pm.webp", "images/afnan-9pm-2.webp", "images/afnan-9pm-lujo.webp", "images/afnan-9pm-mano.webp"],
+  "afnan-9pm": ["images/afnan-9pm.webp", "images/afnan-9pm-2.webp", "images/afnan-9pm-mano.webp"],
   "afnan-9pm-elixir": ["images/afnan-9pm-elixir.webp", "images/afnan-9pm-elixir-2.webp", "images/afnan-9pm-elixir-mano.webp"],
   "afnan-9pm-rebel": ["images/afnan-9pm-rebel.webp", "images/afnan-9pm-rebel-mano.webp"],
   "ahli-corvus": ["images/ahli-corvus.webp"],
