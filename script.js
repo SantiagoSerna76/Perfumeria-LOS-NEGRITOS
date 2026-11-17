@@ -271,9 +271,10 @@ function abrirModalPerfume(id, dirAnim = 0) {
       ${x.n}
     </button>`).join("");
 
-  const fotosModal = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
+  const rawFotos = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
     `images/${p.slug}.webp`
   ];
+  const fotosModal = rawFotos.map(src => (src.startsWith("images/") || src.startsWith("http") || src.startsWith("/")) ? src : `images/${src}`);
   fotoActivaModalIdx = 0;
 
   const animClase = dirAnim > 0 ? "deslizar-desde-der" : (dirAnim < 0 ? "deslizar-desde-izq" : "aparicion-suave");
@@ -377,9 +378,10 @@ function cerrarModalPerfume() {
 function cambiarFotoModal(idx) {
   const p = productos[perfumeModalActual];
   if (!p) return;
-  const fotos = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
+  const rawFotos = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
     `images/${p.slug}.webp`
   ];
+  const fotos = rawFotos.map(src => (src.startsWith("images/") || src.startsWith("http") || src.startsWith("/")) ? src : `images/${src}`);
   if (!fotos || fotos.length <= 1) return;
   const total = fotos.length;
   fotoActivaModalIdx = (idx + total) % total;
