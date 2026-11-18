@@ -159,7 +159,8 @@ function pintar() {
     for (const c of categorias) {
       const pista = document.getElementById(`carrusel-${g}-${c.cat}`);
       if (pista) {
-        const lista = prodsGenero.filter(c.fn);
+        // Ordenar: los más económicos de primero y los más exclusivos al final
+        const lista = prodsGenero.filter(c.fn).sort((a, b) => (a.pres[0]?.precio || 0) - (b.pres[0]?.precio || 0));
         pista.innerHTML = lista.map(tarjeta).join("");
       }
     }
