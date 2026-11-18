@@ -50,7 +50,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 2rem; padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 5vw, 4rem); background: radial-gradient(ellipse at 78% 45%, rgba(212, 175, 106, .16) 0%, rgba(212, 175, 106, .05) 35%, transparent 70%), radial-gradient(ellipse at 5% 100%, var(--esmeralda), transparent 55%); border-bottom: 1px solid var(--linea); }
-.hero h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); font-style: italic; font-weight: 700; padding-bottom: .1em; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); font-style: italic; font-weight: 700; padding-bottom: .1em; text-wrap: balance; }
 .hero p { max-width: 46ch; margin: 1.4rem 0 1.8rem; font-size: 1.1rem; color: #d9cdbd; }
 .hero-acciones { display: flex; flex-wrap: wrap; gap: .8rem; }
 
