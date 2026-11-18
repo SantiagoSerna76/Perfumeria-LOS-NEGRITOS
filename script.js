@@ -75,9 +75,18 @@ const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">"
 
 const frasco = `<svg viewBox="0 0 120 170" aria-hidden="true"><rect x="48" y="6" width="24" height="22" rx="3" fill="#d4af6a"/><rect x="53" y="28" width="14" height="10" fill="#a8812f"/><rect x="20" y="38" width="80" height="124" rx="12" fill="#1d1812" stroke="#d4af6a" stroke-width="2"/><rect x="32" y="84" width="56" height="34" fill="none" stroke="#d4af6a" stroke-opacity=".6"/></svg>`;
 
+// ============ CÁLCULO DE PRECIO DE REFERENCIA Y DESCUENTO ============
+function calcularPrecioRef(precioActual, tipo) {
+  const factor = tipo === "decant" ? 1.38 : 1.32;
+  const pRef = Math.round((precioActual * factor) / 5000) * 5000;
+  const pct = Math.round(((pRef - precioActual) / pRef) * 100);
+  return { pRef, pct };
+}
+
 // ============ TARJETA DE PRODUCTO ============
 function tarjeta(p) {
   const t = elegida[p.id] ?? 0;
+  const presActual = p.pres[t];
   const tieneDecants = p.pres.length > 1;
 
   let selectorHTML = "";
@@ -111,9 +120,11 @@ function tarjeta(p) {
     `;
   }
 
-  const subTexto = p.pres[t].sub || p.pres[t].n;
+  const subTexto = presActual.sub || presActual.n;
+  const ref = calcularPrecioRef(presActual.precio, presActual.tipo);
 
   return `<article class="tarjeta" data-perfume="${p.id}">
+    <span class="badge-oferta">Oferta -${ref.pct}%</span>
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas de ${esc(p.marca + " " + p.nombre)}">
       <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
       ${frasco}
@@ -123,8 +134,10 @@ function tarjeta(p) {
     <h3 data-abrir="${p.id}" class="tarjeta-titulo" role="button" tabindex="0" title="Ver notas y acordes">${esc(p.nombre)}</h3>
     ${selectorHTML}
     <div class="precio-bloque">
-      <span class="badge-combo-promo">🔥 Combo Dúo: -$15k</span>
-      <span class="precio">${cop(p.pres[t].precio)}</span>
+      <div class="precios-fila">
+        <span class="precio-tachado">${cop(ref.pRef)}</span>
+        <span class="precio">${cop(presActual.precio)}</span>
+      </div>
       <span class="sub-presentacion">${esc(subTexto)}</span>
     </div>
     ${p.agotado ? '<button class="btn" disabled>Agotado</button>' : `<button class="btn" data-add="${p.id}">Agregar al carrito</button>`}
@@ -251,6 +264,8 @@ function abrirModalPerfume(id, dirAnim = 0) {
 
   perfumeModalActual = id;
   const t = elegida[p.id] ?? 0;
+  const presModal = p.pres[t];
+  const refModal = calcularPrecioRef(presModal.precio, presModal.tipo);
   const modal = $("#modal-perfume");
   const contenedor = $("#modalContenido");
   if (!modal || !contenedor) return;
@@ -320,14 +335,14 @@ function abrirModalPerfume(id, dirAnim = 0) {
 
           <div class="modal-precio-row">
             <div class="modal-precio-wrap">
-              <span class="modal-precio-valor" id="modalPrecioValor">${cop(p.pres[t].precio)}</span>
-              <span class="modal-sub-presentacion" id="modalSubPresentacion">${p.pres[t].sub}</span>
+              <div class="modal-precios-linea">
+                <span class="modal-badge-oferta" id="modalBadgeOferta">Oferta -${refModal.pct}%</span>
+                <span class="modal-precio-tachado" id="modalPrecioTachado">${cop(refModal.pRef)}</span>
+                <span class="modal-precio-valor" id="modalPrecioValor">${cop(presModal.precio)}</span>
+              </div>
+              <span class="modal-sub-presentacion" id="modalSubPresentacion">${presModal.sub}</span>
             </div>
-            <span class="modal-fijacion-tag" id="modalFijacionTag">${p.pres[t].tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica"}</span>
-          </div>
-
-          <div class="modal-oferta-hint">
-            💡 <strong>Promoción Activa:</strong> Lleva 2 frascos y ahorra <strong>$15.000</strong> (o 3 decants con <strong>-$10.000</strong>)
+            <span class="modal-fijacion-tag" id="modalFijacionTag">${presModal.tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica"}</span>
           </div>
 
           <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
@@ -419,14 +434,20 @@ document.addEventListener("click", (e) => {
     const cardEl = t.closest(".tarjeta");
     if (cardEl) {
       cardEl.querySelectorAll(".talla").forEach((b, i) => {
-        b.classList.toggle("activa", i === idxTalla);
+        b.classList.toggle("activo", i === idxTalla);
       });
       const p = productos[id];
       if (p && p.pres[idxTalla]) {
+        const presActual = p.pres[idxTalla];
+        const ref = calcularPrecioRef(presActual.precio, presActual.tipo);
+        const badgeEl = cardEl.querySelector(".badge-oferta");
+        if (badgeEl) badgeEl.textContent = `Oferta -${ref.pct}%`;
+        const tachadoEl = cardEl.querySelector(".precio-tachado");
+        if (tachadoEl) tachadoEl.textContent = cop(ref.pRef);
         const precioEl = cardEl.querySelector(".precio");
-        if (precioEl) precioEl.textContent = cop(p.pres[idxTalla].precio);
-        const subEl = cardEl.querySelector(".sub");
-        if (subEl) subEl.textContent = p.pres[idxTalla].sub || p.pres[idxTalla].n;
+        if (precioEl) precioEl.textContent = cop(presActual.precio);
+        const subEl = cardEl.querySelector(".sub-presentacion");
+        if (subEl) subEl.textContent = presActual.sub || presActual.n;
       }
     }
     return;
@@ -443,30 +464,41 @@ document.addEventListener("click", (e) => {
       b.classList.toggle("activo", i === idxTalla);
     });
 
-    // Actualizar precio en modal con pulso elegante
     const p = productos[perfumeModalActual];
+    const presActual = p.pres[idxTalla];
+    const ref = calcularPrecioRef(presActual.precio, presActual.tipo);
+
+    // Actualizar precios y etiquetas en modal
+    const badgeModal = $("#modalBadgeOferta");
+    if (badgeModal) badgeModal.textContent = `Oferta -${ref.pct}%`;
+    const tachadoModal = $("#modalPrecioTachado");
+    if (tachadoModal) tachadoModal.textContent = cop(ref.pRef);
     const precioEl = $("#modalPrecioValor");
     if (precioEl) {
-      precioEl.textContent = cop(p.pres[idxTalla].precio);
+      precioEl.textContent = cop(presActual.precio);
       precioEl.classList.remove("pulso-precio");
       void precioEl.offsetWidth; // Forzar reflow
       precioEl.classList.add("pulso-precio");
     }
     const subEl = $("#modalSubPresentacion");
-    if (subEl) subEl.textContent = p.pres[idxTalla].sub;
+    if (subEl) subEl.textContent = presActual.sub;
     const tagEl = $("#modalFijacionTag");
-    if (tagEl) tagEl.textContent = p.pres[idxTalla].tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica";
+    if (tagEl) tagEl.textContent = presActual.tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica";
 
-        // Reflejar en tarjeta de fondo (Optimizado: solo la tarjeta activa)
+    // Reflejar en tarjeta de fondo (Optimizado: solo la tarjeta activa)
     const cardEl = document.querySelector(`.tarjeta[data-perfume="${perfumeModalActual}"]`);
     if (cardEl) {
       cardEl.querySelectorAll(".talla").forEach((b, i) => {
-        b.classList.toggle("activa", i === idxTalla);
+        b.classList.toggle("activo", i === idxTalla);
       });
-      const precioEl = cardEl.querySelector(".precio");
-      if (precioEl) precioEl.textContent = cop(p.pres[idxTalla].precio);
-      const subEl = cardEl.querySelector(".sub");
-      if (subEl) subEl.textContent = p.pres[idxTalla].sub || p.pres[idxTalla].n;
+      const badgeEl = cardEl.querySelector(".badge-oferta");
+      if (badgeEl) badgeEl.textContent = `Oferta -${ref.pct}%`;
+      const tachadoEl = cardEl.querySelector(".precio-tachado");
+      if (tachadoEl) tachadoEl.textContent = cop(ref.pRef);
+      const cardPrecioEl = cardEl.querySelector(".precio");
+      if (cardPrecioEl) cardPrecioEl.textContent = cop(presActual.precio);
+      const cardSubEl = cardEl.querySelector(".sub-presentacion");
+      if (cardSubEl) cardSubEl.textContent = presActual.sub || presActual.n;
     }
     return;
   }
@@ -874,4 +906,5 @@ $("#formClub").addEventListener("submit", (e) => {
   e.target.reset();
 });
 
+pintar();
 pintarCarrito();

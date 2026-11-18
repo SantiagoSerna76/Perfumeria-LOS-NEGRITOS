@@ -30,10 +30,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .titulo::before { margin-right: .2rem; }
 
 /* Aviso y cabecera */
-.aviso { background: linear-gradient(90deg, #150f08, #2a1f11, #150f08); color: var(--oro-claro); text-align: center; font-size: .83rem; letter-spacing: .03em; padding: .55rem 1rem; border-bottom: 1px solid var(--linea); overflow-x: auto; white-space: nowrap; }
-.aviso-ticker { display: inline-flex; align-items: center; justify-content: center; gap: 1.2rem; min-width: 100%; }
-.aviso-ticker strong { color: #fff; text-shadow: 0 0 10px rgba(212, 175, 106, 0.4); }
-.separador-punto { color: var(--oro); font-size: 0.65rem; opacity: 0.8; }
+.aviso { background: linear-gradient(90deg, var(--vino), var(--esmeralda), var(--vino)); color: var(--oro-claro); text-align: center; font-size: .85rem; letter-spacing: .05em; padding: .5rem 1rem; border-bottom: 1px solid var(--linea); }
 .cabecera { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: .8rem clamp(1rem, 4vw, 3rem); background: rgba(11, 8, 16, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
 .logo { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 2rem; text-decoration: none; justify-self: center; display: inline-flex; align-items: center; }
 .logo-img { height: 40px; width: auto; object-fit: contain; vertical-align: middle; margin-right: 8px; filter: drop-shadow(0 2px 6px rgba(212, 175, 55, 0.45)); }
@@ -41,8 +38,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .menu a { text-decoration: none; font-size: .88rem; white-space: nowrap; transition: color 0.2s ease; }
 .menu > a { display: inline-flex; align-items: center; padding: .6rem 0; line-height: 1.2; }
 .menu a:hover { color: var(--oro-claro); }
-.menu-link-promo { color: var(--oro-claro) !important; font-weight: 700 !important; background: rgba(212, 175, 106, 0.12); padding: 0.35rem 0.8rem !important; border-radius: 999px; border: 1px solid rgba(212, 175, 106, 0.45); box-shadow: 0 0 14px rgba(212, 175, 106, 0.2); transition: all 0.25s ease; }
-.menu-link-promo:hover { background: rgba(212, 175, 106, 0.28) !important; border-color: var(--oro); transform: translateY(-1px); }
 .carrito-btn { justify-self: end; background: none; color: var(--marfil); border: 1px solid var(--oro); border-radius: 999px; padding: .4rem 1rem; }
 .carrito-btn:hover { background: rgba(212, 175, 106, .15); }
 .carrito-btn span { display: inline-block; min-width: 1.5em; margin-left: .3rem; background: var(--oro); color: var(--noche); border-radius: 999px; text-align: center; font-size: .8rem; font-weight: 700; }
@@ -1481,163 +1476,65 @@ body::before, body::after { display: none !important; }
   }
 }
 
-/* ===== Sección de Promociones Exclusivas & Combos ===== */
-.promociones-seccion {
-  background: radial-gradient(ellipse at 50% 20%, rgba(212, 175, 106, 0.08) 0%, rgba(11, 8, 16, 0.98) 75%);
-  border-top: 1px solid var(--linea);
-  border-bottom: 1px solid var(--linea);
-  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1rem, 5vw, 4rem);
-}
-.tag-oferta {
-  background: linear-gradient(120deg, #ffc252, #e08e1a) !important;
-  color: #110d06 !important;
-  box-shadow: 0 0 15px rgba(224, 142, 26, 0.4);
-}
-.promociones-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.8rem;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-.promo-card {
+/* ===== Etiquetas de Oferta & Precios Tachados (Estilo E-commerce Foto 3) ===== */
+.tarjeta {
   position: relative;
-  background: rgba(23, 19, 13, 0.88);
-  border: 1px solid rgba(212, 175, 106, 0.35);
-  border-radius: 8px;
-  padding: 2.2rem 1.4rem 1.6rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
 }
-.promo-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--oro);
-  box-shadow: 0 18px 45px rgba(212, 175, 106, 0.22);
-}
-.promo-card-destacada {
-  background: linear-gradient(180deg, rgba(212, 175, 106, 0.16) 0%, rgba(23, 19, 13, 0.96) 100%);
-  border: 1.5px solid var(--oro);
-  box-shadow: 0 16px 45px rgba(212, 175, 106, 0.2);
-}
-.promo-badge-flotante {
+.badge-oferta {
   position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(120deg, var(--oro-claro), var(--oro));
-  color: var(--noche);
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #ffffff;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  padding: 0.25rem 0.9rem;
-  border-radius: 999px;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
-.badge-molecular {
-  background: linear-gradient(120deg, #60a5fa, #3b82f6) !important;
-  color: #051329 !important;
-}
-.promo-cabecera {
-  text-align: center;
-  margin-bottom: 1.2rem;
-}
-.promo-icono {
-  font-size: 2.2rem;
-  display: block;
-  margin-bottom: 0.5rem;
-}
-.promo-cabecera h3 {
-  font-size: 1.45rem;
-  color: var(--oro-claro);
-  margin-bottom: 0.4rem;
-}
-.promo-desc {
-  font-size: 0.88rem;
-  color: #cfc2b2;
-  line-height: 1.4;
-}
-.promo-ahorro-caja {
-  background: rgba(11, 8, 16, 0.75);
-  border: 1px dashed var(--oro);
-  border-radius: 6px;
-  padding: 1rem 0.8rem;
-  text-align: center;
-  margin-bottom: 1.3rem;
-}
-.promo-ahorro-label {
-  display: block;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #b0a291;
-  margin-bottom: 0.2rem;
-}
-.promo-ahorro-valor {
-  display: block;
-  font-family: var(--serif);
-  font-size: 2rem;
-  font-weight: 700;
-  color: #4ade80;
-  text-shadow: 0 0 15px rgba(74, 222, 128, 0.35);
-  line-height: 1.1;
-}
-.promo-ahorro-sub {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--oro-claro);
-  margin-top: 0.3rem;
-  font-weight: 500;
-}
-.promo-features {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  font-size: 0.84rem;
-  color: #d9cdbd;
-}
-.promo-features li {
-  line-height: 1.35;
-}
-.btn-promo {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  font-size: 0.92rem;
-  display: block;
-  text-decoration: none;
-}
-
-/* Micro badges y avisos en tarjeta y modal */
-.badge-combo-promo {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--oro-claro);
-  background: rgba(212, 175, 106, 0.12);
-  border: 1px solid rgba(212, 175, 106, 0.3);
-  padding: 0.15rem 0.45rem;
-  border-radius: 3px;
-  margin-bottom: 0.3rem;
-  letter-spacing: 0.02em;
-}
-.modal-oferta-hint {
-  background: rgba(212, 175, 106, 0.1);
-  border: 1px dashed var(--oro);
+  letter-spacing: 0.04em;
+  padding: 0.22rem 0.55rem;
   border-radius: 4px;
-  padding: 0.55rem 0.8rem;
-  font-size: 0.82rem;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.45);
+  pointer-events: none;
+}
+.precios-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+.precio-tachado {
+  font-size: 0.85rem;
+  color: #9c8e7e;
+  text-decoration: line-through;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.precio-bloque .precio {
+  font-size: 1.18rem;
+  font-weight: 700;
   color: var(--oro-claro);
-  margin-top: 0.8rem;
-  text-align: center;
 }
 
-
+/* Modal: Precios y etiqueta de oferta */
+.modal-precios-linea {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.modal-badge-oferta {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+.modal-precio-tachado {
+  font-size: 1.05rem;
+  color: #9c8e7e;
+  text-decoration: line-through;
+  font-weight: 400;
+}
 
