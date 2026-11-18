@@ -34,8 +34,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .cabecera { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: .8rem clamp(1rem, 4vw, 3rem); background: rgba(11, 8, 16, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
 .logo { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 2rem; text-decoration: none; justify-self: center; display: inline-flex; align-items: center; }
 .logo-img { height: 40px; width: auto; object-fit: contain; vertical-align: middle; margin-right: 8px; filter: drop-shadow(0 2px 6px rgba(212, 175, 55, 0.45)); }
-.menu { display: flex; align-items: center; gap: 1.5rem; }
-.menu a { text-decoration: none; font-size: .95rem; }
+.menu { display: flex; align-items: center; gap: clamp(0.6rem, 1.2vw, 1.2rem); }
+.menu a { text-decoration: none; font-size: .88rem; white-space: nowrap; transition: color 0.2s ease; }
 .menu > a { display: inline-flex; align-items: center; padding: .6rem 0; line-height: 1.2; }
 .menu a:hover { color: var(--oro-claro); }
 .carrito-btn { justify-self: end; background: none; color: var(--marfil); border: 1px solid var(--oro); border-radius: 999px; padding: .4rem 1rem; }
@@ -591,6 +591,101 @@ body::before, body::after { display: none !important; }
 .molecular-puntos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; border-top: 1px solid var(--linea); padding-top: 1.4rem; }
 .molecular-puntos .punto strong { display: block; color: var(--oro-claro); font-size: 0.95rem; margin-bottom: 0.2rem; }
 .molecular-puntos .punto span { font-size: 0.82rem; color: #bfb3a3; }
+
+/* ===== Guía de Decants & Beneficios L-air ===== */
+.decants-guia {
+  background: radial-gradient(ellipse at 50% 30%, rgba(212, 175, 106, 0.08) 0%, rgba(11, 8, 16, 0.98) 75%);
+  border-top: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+}
+.guia-cabecera {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 2.5rem;
+}
+.guia-cabecera .molecular-tag {
+  margin-bottom: 0.8rem;
+}
+.decants-beneficios-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.beneficio-card {
+  background: linear-gradient(180deg, rgba(23, 19, 13, 0.75), rgba(11, 8, 16, 0.92));
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  border-radius: 8px;
+  padding: 1.8rem 1.4rem;
+  text-align: left;
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+.beneficio-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(212, 175, 106, 0.55);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(212, 175, 106, 0.15);
+}
+.beneficio-destacado {
+  border-color: var(--oro);
+  background: linear-gradient(180deg, rgba(35, 28, 18, 0.88), rgba(16, 11, 20, 0.96));
+  box-shadow: 0 10px 30px rgba(212, 175, 106, 0.15);
+}
+.beneficio-icono {
+  font-size: 1.8rem;
+  color: var(--oro-claro);
+  margin-bottom: 0.8rem;
+}
+.beneficio-card h3 {
+  font-size: 1.22rem;
+  color: var(--oro-claro);
+  margin-bottom: 0.6rem;
+  font-style: italic;
+}
+.beneficio-card p {
+  font-size: 0.94rem;
+  color: #d9cdbd;
+  line-height: 1.55;
+}
+
+/* ===== Preguntas Frecuentes (FAQ / Dudas Generales) ===== */
+.faq-seccion {
+  background: rgba(8, 6, 12, 0.95);
+  border-top: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.6rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.faq-item {
+  background: linear-gradient(180deg, rgba(22, 18, 14, 0.7), rgba(11, 8, 16, 0.88));
+  border: 1px solid rgba(212, 175, 106, 0.2);
+  border-radius: 6px;
+  padding: 1.6rem 1.4rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.faq-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 175, 106, 0.45);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+}
+.faq-item h3 {
+  font-size: 1.12rem;
+  color: var(--oro-claro);
+  margin-bottom: 0.65rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+.faq-item p {
+  font-size: 0.94rem;
+  color: #cfc4b6;
+  line-height: 1.6;
+}
 
 /* ===== Modal de Detalle de Perfume: Acordes Olfativos, Precios y Compra ===== */
 .modal-overlay {
