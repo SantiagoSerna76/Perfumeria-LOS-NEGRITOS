@@ -75,12 +75,40 @@ const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">"
 
 const frasco = `<svg viewBox="0 0 120 170" aria-hidden="true"><rect x="48" y="6" width="24" height="22" rx="3" fill="#d4af6a"/><rect x="53" y="28" width="14" height="10" fill="#a8812f"/><rect x="20" y="38" width="80" height="124" rx="12" fill="#1d1812" stroke="#d4af6a" stroke-width="2"/><rect x="32" y="84" width="56" height="34" fill="none" stroke="#d4af6a" stroke-opacity=".6"/></svg>`;
 
-// ============ CÁLCULO DE PRECIO DE REFERENCIA Y DESCUENTO ============
-function calcularPrecioRef(precioActual, tipo) {
-  const factor = tipo === "decant" ? 1.38 : 1.32;
-  const pRef = Math.round((precioActual * factor) / 5000) * 5000;
+// ============ CÁLCULO DE PRECIO DE REFERENCIA Y DESCUENTO DINÁMICO ============
+// Los más famosos tienen descuentos del 20% al 29%; los menos conocidos / estándar del 30% al 42%
+const FAMOSOS_KEYWORDS = [
+  "sauvage", "bleu", "one million", "million", "invictus", "black xs", "phantom", "le beau", "le male",
+  "ultra male", "scandal", "good girl", "bad boy", "212", "eros", "dylan", "bright crystal", "khamrah",
+  "yara", "asad", "fakhar", "qaed al fursan", "club de nuit", "9pm", "9am", "amber oud", "aqua dubai",
+  "hawas", "double black", "baccarat", "aventus", "layton", "delina", "erba pura", "naxos", "cloud",
+  "la vie est belle", "toy boy", "legend", "acqua di gio", "profondo", "maahir", "sublime", "bourbon",
+  "olympea", "fame", "libre", "mon paris", "black opium", "si ", "ch ", "myslf", "boss", "polo"
+];
+
+function esFamoso(p) {
+  if (!p) return false;
+  const txt = (p.marca + " " + p.nombre).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return FAMOSOS_KEYWORDS.some(k => txt.includes(k));
+}
+
+function calcularPrecioRef(p, precioActual, tipo, idxTalla = 0) {
+  const famoso = esFamoso(p);
+  // Los más famosos varían entre 21% y 29%
+  const pctFamosos = [21, 23, 24, 25, 26, 28, 29];
+  // Los menos vendidos o estándar tienen descuentos del 30% en adelante (32% al 42%)
+  const pctMenosFamosos = [32, 34, 35, 36, 38, 40, 42];
+
+  const pool = famoso ? pctFamosos : pctMenosFamosos;
+  const seed = Math.abs((p ? p.id : 1) * 19 + (idxTalla || 0) * 31) % pool.length;
+  const targetPct = pool[seed];
+
+  // Calcular precio tachado de referencia rounded a miles
+  const pRef = Math.round((precioActual / (1 - targetPct / 100)) / 1000) * 1000;
+  // Recalcular porcentaje exacto para consistencia visual perfecta con el precio tachado
   const pct = Math.round(((pRef - precioActual) / pRef) * 100);
-  return { pRef, pct };
+
+  return { pRef, pct, famoso };
 }
 
 // ============ TARJETA DE PRODUCTO ============
@@ -121,7 +149,7 @@ function tarjeta(p) {
   }
 
   const subTexto = presActual.sub || presActual.n;
-  const ref = calcularPrecioRef(presActual.precio, presActual.tipo);
+  const ref = calcularPrecioRef(p, presActual.precio, presActual.tipo, t);
 
   return `<article class="tarjeta" data-perfume="${p.id}">
     <span class="badge-oferta">Oferta -${ref.pct}%</span>
@@ -265,7 +293,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
   perfumeModalActual = id;
   const t = elegida[p.id] ?? 0;
   const presModal = p.pres[t];
-  const refModal = calcularPrecioRef(presModal.precio, presModal.tipo);
+  const refModal = calcularPrecioRef(p, presModal.precio, presModal.tipo, t);
   const modal = $("#modal-perfume");
   const contenedor = $("#modalContenido");
   if (!modal || !contenedor) return;
@@ -439,7 +467,7 @@ document.addEventListener("click", (e) => {
       const p = productos[id];
       if (p && p.pres[idxTalla]) {
         const presActual = p.pres[idxTalla];
-        const ref = calcularPrecioRef(presActual.precio, presActual.tipo);
+        const ref = calcularPrecioRef(p, presActual.precio, presActual.tipo, idxTalla);
         const badgeEl = cardEl.querySelector(".badge-oferta");
         if (badgeEl) badgeEl.textContent = `Oferta -${ref.pct}%`;
         const tachadoEl = cardEl.querySelector(".precio-tachado");
@@ -466,7 +494,7 @@ document.addEventListener("click", (e) => {
 
     const p = productos[perfumeModalActual];
     const presActual = p.pres[idxTalla];
-    const ref = calcularPrecioRef(presActual.precio, presActual.tipo);
+    const ref = calcularPrecioRef(p, presActual.precio, presActual.tipo, idxTalla);
 
     // Actualizar precios y etiquetas en modal
     const badgeModal = $("#modalBadgeOferta");
