@@ -1,7 +1,6 @@
-// ============ CONFIGURACIÓN ============
+// ============ CONFIGURACIÓN & PROMOCIONES ============
 const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
 
-// ============ PROCESAMIENTO DE CATÁLOGO ============
 // Precios al detal: Frasco 1.1 = precio proveedor + $25.000
 // Decants proporcionales: 30 ml -> $25.000, 50 ml -> $35.000, 100 ml -> $45.000 (base proveedor 20k)
 const GANANCIA_REPLICA = 25000;
@@ -10,6 +9,17 @@ const GANANCIA_DECANTS = {
   "50 ml": 23000,
   "100 ml": 25000
 };
+
+// Reglas Comerciales de Descuentos
+const PROMOS_CONFIG = {
+  ENVIO_GRATIS_MIN: 180000,
+  CUPONES: {
+    "LAIR10": { valor: 10000, minSubtotal: 100000, label: "Cupón LAIR10 (-$10.000)" },
+    "PRIMERACOMPRA": { valor: 10000, minSubtotal: 90000, label: "Cupón Bienvenida (-$10.000)" },
+    "VIP": { valor: 15000, minSubtotal: 150000, label: "Cupón VIP (-$15.000)" }
+  }
+};
+let cuponActivo = null;
 
 const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
   const esNicho = MARCAS_NICHO.includes(marca);
@@ -113,6 +123,7 @@ function tarjeta(p) {
     <h3 data-abrir="${p.id}" class="tarjeta-titulo" role="button" tabindex="0" title="Ver notas y acordes">${esc(p.nombre)}</h3>
     ${selectorHTML}
     <div class="precio-bloque">
+      <span class="badge-combo-promo">🔥 Combo Dúo: -$15k</span>
       <span class="precio">${cop(p.pres[t].precio)}</span>
       <span class="sub-presentacion">${esc(subTexto)}</span>
     </div>
@@ -315,6 +326,10 @@ function abrirModalPerfume(id, dirAnim = 0) {
             <span class="modal-fijacion-tag" id="modalFijacionTag">${p.pres[t].tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica"}</span>
           </div>
 
+          <div class="modal-oferta-hint">
+            💡 <strong>Promoción Activa:</strong> Lleva 2 frascos y ahorra <strong>$15.000</strong> (o 3 decants con <strong>-$10.000</strong>)
+          </div>
+
           <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
             ${p.agotado ? "Agotado" : "Agregar al carrito"}
           </button>
@@ -460,7 +475,7 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest("[data-add]");
   if (a) {
     const p = productos[+a.dataset.add], x = p.pres[elegida[p.id] ?? 0];
-    carrito.push({ nombre: p.marca + " " + p.nombre, pres: x.n, precio: x.precio });
+    carrito.push({ id: p.id, nombre: p.marca + " " + p.nombre, pres: x.n, tipo: x.tipo, precio: x.precio });
     pintarCarrito();
     $("#panel").hidden = false;
     return;
@@ -470,7 +485,7 @@ document.addEventListener("click", (e) => {
   const ma = e.target.closest("[data-modal-add]");
   if (ma && perfumeModalActual !== null) {
     const p = productos[perfumeModalActual], x = p.pres[elegida[p.id] ?? 0];
-    carrito.push({ nombre: p.marca + " " + p.nombre, pres: x.n, precio: x.precio });
+    carrito.push({ id: p.id, nombre: p.marca + " " + p.nombre, pres: x.n, tipo: x.tipo, precio: x.precio });
     pintarCarrito();
     
     // Efecto visual de agregado
@@ -486,6 +501,21 @@ document.addEventListener("click", (e) => {
     }
 
     $("#panel").hidden = false;
+    return;
+  }
+
+  // 5.2 Cupones de descuento (Clic en chip sugerido o botón aplicar)
+  const chipCupon = e.target.closest("[data-codigo]");
+  if (chipCupon) {
+    const cod = chipCupon.dataset.codigo;
+    const input = $("#cuponInput");
+    if (input) input.value = cod;
+    aplicarCupon(cod);
+    return;
+  }
+  if (e.target.id === "btnAplicarCupon") {
+    const input = $("#cuponInput");
+    if (input) aplicarCupon(input.value);
     return;
   }
 
@@ -547,6 +577,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Input de cupón: tecla Enter
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "cuponInput" && e.key === "Enter") {
+    e.preventDefault();
+    aplicarCupon(e.target.value);
+  }
+});
+
 // Búsqueda (Debounce para evitar tirones al escribir)
 let searchDebounceTimer = null;
 $("#buscar").addEventListener("input", (e) => {
@@ -557,35 +595,283 @@ $("#buscar").addEventListener("input", (e) => {
   }, 120);
 });
 
-// ============ CARRITO Y CÁLCULO DE PROMOCIONES ============
+// ============ LÓGICA COMERCIAL: CÁLCULO DE PROMOCIONES Y DESCUENTOS ============
+function calcularPromociones() {
+  const n = carrito.length;
+  if (!n) {
+    return {
+      subtotal: 0,
+      descuentoCombo: 0,
+      motivoCombo: "",
+      descuentoCupon: 0,
+      motivoCupon: "",
+      totalDescuento: 0,
+      envioGratis: false,
+      totalFinal: 0,
+      frascos: 0,
+      decants: 0
+    };
+  }
+
+  const subtotal = carrito.reduce((s, it) => s + it.precio, 0);
+  const frascos = carrito.filter(it => it.tipo === "frasco" || (it.pres && it.pres.includes("1.1"))).length;
+  const decants = carrito.filter(it => it.tipo === "decant" || (it.pres && it.pres.includes("Decant"))).length;
+
+  let descuentoCombo = 0;
+  let motivoCombo = "";
+
+  // 1. Promociones por Frascos 1.1
+  if (frascos >= 3) {
+    descuentoCombo = 35000;
+    motivoCombo = "Combo Trío Élite (-$35.000)";
+  } else if (frascos === 2) {
+    descuentoCombo = 15000;
+    motivoCombo = "Combo Dúo Lujo (-$15.000)";
+  } else if (frascos === 1 && decants >= 1) {
+    descuentoCombo = 10000;
+    motivoCombo = "Combo Tocador + Bolsillo (-$10.000)";
+  }
+
+  // 2. Promociones por Decants (Trío Decants)
+  if (decants >= 3 && frascos === 0) {
+    descuentoCombo = 10000;
+    motivoCombo = "Combo Trío Decants (-$10.000)";
+  } else if (decants >= 3 && frascos >= 2) {
+    descuentoCombo += 10000;
+    motivoCombo += " + Trío Decants (-$10.000)";
+  }
+
+  // 3. Cupones de descuento
+  let descuentoCupon = 0;
+  let motivoCupon = "";
+  if (cuponActivo) {
+    if (subtotal >= (cuponActivo.minSubtotal || 0)) {
+      descuentoCupon = cuponActivo.valor;
+      motivoCupon = cuponActivo.label;
+    }
+  }
+
+  // Cuidar el margen comercial (tope máximo acumulado)
+  const maxDescuentoPermitido = Math.max(0, Math.min(subtotal - 30000, 45000));
+  const totalDescuento = Math.min(descuentoCombo + descuentoCupon, maxDescuentoPermitido);
+
+  const totalFinal = Math.max(0, subtotal - totalDescuento);
+  const envioGratis = totalFinal >= PROMOS_CONFIG.ENVIO_GRATIS_MIN || frascos >= 2;
+
+  return {
+    subtotal,
+    descuentoCombo,
+    motivoCombo,
+    descuentoCupon,
+    motivoCupon,
+    totalDescuento,
+    envioGratis,
+    totalFinal,
+    frascos,
+    decants
+  };
+}
+
+function aplicarCupon(codigo) {
+  if (!codigo) return;
+  const cod = codigo.trim().toUpperCase();
+  const info = PROMOS_CONFIG.CUPONES[cod];
+  const msgEl = $("#cuponMensaje");
+  const promo = calcularPromociones();
+
+  if (!info) {
+    if (msgEl) {
+      msgEl.hidden = false;
+      msgEl.className = "cupon-msg cupon-error";
+      msgEl.textContent = "El código ingresado no es válido o ha expirado.";
+    }
+    return;
+  }
+
+  if (promo.subtotal < (info.minSubtotal || 0)) {
+    if (msgEl) {
+      msgEl.hidden = false;
+      msgEl.className = "cupon-msg cupon-error";
+      msgEl.textContent = `Este cupón requiere un pedido mínimo de ${cop(info.minSubtotal)}.`;
+    }
+    return;
+  }
+
+  cuponActivo = { codigo: cod, valor: info.valor, minSubtotal: info.minSubtotal, label: info.label };
+  if (msgEl) {
+    msgEl.hidden = false;
+    msgEl.className = "cupon-msg cupon-exito";
+    msgEl.textContent = `¡Cupón ${cod} activado! Descuento de ${cop(info.valor)}.`;
+  }
+  pintarCarrito();
+}
+
+// ============ RENDERIZADO DEL CARRITO ============
 function pintarCarrito() {
   const n = carrito.length;
-  $("#contador").textContent = n;
-  const total = carrito.reduce((s, it) => s + it.precio, 0);
+  const contador = $("#contador");
+  if (contador) contador.textContent = n;
 
-  $("#items").innerHTML = n ? carrito.map((it, i) => `<li>
-    <span>${esc(it.nombre)} · ${it.pres}<br><strong>${cop(it.precio)}</strong></span>
-    <button data-quitar="${i}">Quitar</button></li>`).join("") : "<li>Tu carrito está vacío.</li>";
-  $("#total").textContent = cop(total);
-  $("#nota").textContent = n >= 6 ? "¿Compras al por mayor? Escríbenos por WhatsApp y te damos precios especiales." : "";
+  const promo = calcularPromociones();
 
-  const msg = "Hola L-air, quiero cotizar y confirmar el siguiente pedido:\n\n" +
-    carrito.map((it) => `• ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n") +
-    `\n\nTotal: ${cop(total)}\n\n📍 Ciudad de envío:\n👤 Nombre:\n\n¿Me confirman disponibilidad y medios de pago (Nequi / Daviplata / Contraentrega)?`;
+  // 1. Lista de items
+  const itemsEl = $("#items");
+  if (itemsEl) {
+    itemsEl.innerHTML = n ? carrito.map((it, i) => `<li>
+      <div class="cart-item-info">
+        <span class="cart-item-nombre">${esc(it.nombre)}</span>
+        <span class="cart-item-pres">${esc(it.pres)}</span>
+        <strong class="cart-item-precio">${cop(it.precio)}</strong>
+      </div>
+      <button class="cart-item-quitar" data-quitar="${i}" title="Eliminar del carrito" aria-label="Quitar">✕</button>
+    </li>`).join("") : `<li class="carrito-vacio">
+      <span>Tu carrito está vacío.</span>
+      <small style="display:block; margin-top:0.4rem; color:#a89b88;">Aprovecha los descuentos por combos llevando 2 o más fragancias.</small>
+    </li>`;
+  }
 
-  $("#pedir").href = n ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}` : "#";
-  $("#pedir").hidden = !n;
-  pintar();
+  // 2. Barra de meta (Envío gratis & combos)
+  const metaRelleno = $("#metaProgresoRelleno");
+  const metaTexto = $("#metaTexto");
+  if (metaRelleno && metaTexto) {
+    if (n === 0) {
+      metaRelleno.style.width = "0%";
+      metaTexto.innerHTML = `Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> + Envío Gratis 🚚`;
+    } else if (promo.frascos >= 3) {
+      metaRelleno.style.width = "100%";
+      metaTexto.innerHTML = `🎉 <strong>¡Combo Trío Élite activado!</strong> -$35.000 OFF y Envío Prioritario Gratis`;
+    } else if (promo.frascos === 2) {
+      metaRelleno.style.width = "100%";
+      metaTexto.innerHTML = `🎉 <strong>¡Combo Dúo activado!</strong> Ahorras $15.000 y tienes Envío Gratis`;
+    } else if (promo.envioGratis) {
+      metaRelleno.style.width = "100%";
+      metaTexto.innerHTML = `🎉 <strong>¡Envío Gratis Desbloqueado!</strong> A toda Colombia 🚚`;
+    } else {
+      const falta = PROMOS_CONFIG.ENVIO_GRATIS_MIN - promo.totalFinal;
+      const pct = Math.min(100, Math.max(12, Math.round((promo.totalFinal / PROMOS_CONFIG.ENVIO_GRATIS_MIN) * 100)));
+      metaRelleno.style.width = pct + "%";
+      metaTexto.innerHTML = `Faltan <strong>${cop(falta)}</strong> para <strong>ENVÍO GRATIS</strong> (o agrega otro frasco)`;
+    }
+  }
+
+  // 3. Desglose de totales
+  const subtotalEl = $("#subtotalMonto");
+  if (subtotalEl) subtotalEl.textContent = cop(promo.subtotal);
+
+  // Fila descuento combo
+  const filaCombo = $("#filaDescuentoCombo");
+  const labelCombo = $("#labelDescuentoCombo");
+  const montoCombo = $("#montoDescuentoCombo");
+  if (filaCombo && labelCombo && montoCombo) {
+    if (promo.descuentoCombo > 0) {
+      filaCombo.hidden = false;
+      labelCombo.textContent = promo.motivoCombo;
+      montoCombo.textContent = `-${cop(promo.descuentoCombo)}`;
+    } else {
+      filaCombo.hidden = true;
+    }
+  }
+
+  // Fila descuento cupón
+  const filaCupon = $("#filaDescuentoCupon");
+  const labelCupon = $("#labelDescuentoCupon");
+  const montoCupon = $("#montoDescuentoCupon");
+  if (filaCupon && labelCupon && montoCupon) {
+    if (promo.descuentoCupon > 0) {
+      filaCupon.hidden = false;
+      labelCupon.textContent = promo.motivoCupon;
+      montoCupon.textContent = `-${cop(promo.descuentoCupon)}`;
+    } else {
+      filaCupon.hidden = true;
+    }
+  }
+
+  // Envío
+  const envioMonto = $("#envioMonto");
+  if (envioMonto) {
+    if (n === 0) {
+      envioMonto.textContent = "Por calcular";
+      envioMonto.className = "";
+    } else if (promo.envioGratis) {
+      envioMonto.textContent = "¡GRATIS!";
+      envioMonto.className = "envio-gratis-txt";
+    } else {
+      envioMonto.textContent = "Tarifa estándar";
+      envioMonto.className = "";
+    }
+  }
+
+  // Total
+  const totalEl = $("#total");
+  if (totalEl) totalEl.textContent = cop(promo.totalFinal);
+
+  // Callout de ahorro
+  const calloutAhorro = $("#ahorroCallout");
+  const ahorroMonto = $("#ahorroMonto");
+  if (calloutAhorro && ahorroMonto) {
+    if (promo.totalDescuento > 0) {
+      calloutAhorro.hidden = false;
+      ahorroMonto.textContent = cop(promo.totalDescuento);
+    } else {
+      calloutAhorro.hidden = true;
+    }
+  }
+
+  // Nota mayorista
+  const notaEl = $("#nota");
+  if (notaEl) {
+    notaEl.textContent = (promo.frascos >= 4 || n >= 5) 
+      ? "✦ ¿Compras al por mayor para negocio? Escríbenos por WhatsApp y te damos lista especial de distribuidor."
+      : "";
+  }
+
+  // Botón de WhatsApp con mensaje comercial completo
+  const btnPedir = $("#pedir");
+  if (btnPedir) {
+    if (n > 0) {
+      let msg = "¡Hola L-air! 👋 Quiero confirmar mi pedido con las promociones de la página:\n\n";
+      msg += carrito.map((it, idx) => `${idx + 1}. ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n");
+      msg += `\n\n─────────────────\n`;
+      msg += `Subtotal: ${cop(promo.subtotal)}\n`;
+      if (promo.descuentoCombo > 0) {
+        msg += `🔥 ${promo.motivoCombo}: -${cop(promo.descuentoCombo)}\n`;
+      }
+      if (promo.descuentoCupon > 0) {
+        msg += `🎁 ${promo.motivoCupon}: -${cop(promo.descuentoCupon)}\n`;
+      }
+      if (promo.totalDescuento > 0) {
+        msg += `✨ Ahorro total cliente: ${cop(promo.totalDescuento)}\n`;
+      }
+      msg += `🚚 Envío: ${promo.envioGratis ? "¡GRATIS A NIVEL NACIONAL! 🎉" : "Por coordinar / Contraentrega"}\n`;
+      msg += `💰 TOTAL A PAGAR: ${cop(promo.totalFinal)}\n`;
+      msg += `─────────────────\n\n`;
+      msg += `📍 Ciudad y dirección de entrega:\n`;
+      msg += `👤 Nombre completo:\n`;
+      msg += `📱 Teléfono de contacto:\n\n`;
+      msg += `¿Me confirman disponibilidad para despacho inmediato y medios de pago (Nequi / Daviplata / Bancolombia / Contraentrega)?`;
+
+      btnPedir.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+      btnPedir.hidden = false;
+    } else {
+      btnPedir.href = "#";
+      btnPedir.hidden = true;
+    }
+  }
 }
 
 $("#abrirCarrito").addEventListener("click", () => ($("#panel").hidden = false));
 $("#cerrarCarrito").addEventListener("click", () => ($("#panel").hidden = true));
 $("#items").addEventListener("click", (e) => {
   const q = e.target.closest("[data-quitar]");
-  if (q) { carrito.splice(+q.dataset.quitar, 1); pintarCarrito(); }
+  if (q) {
+    carrito.splice(+q.dataset.quitar, 1);
+    pintarCarrito();
+  }
 });
 $("#formClub").addEventListener("submit", (e) => {
-  e.preventDefault(); $("#msgClub").textContent = "Listo, te avisaremos de las novedades."; e.target.reset();
+  e.preventDefault();
+  $("#msgClub").textContent = "Listo, te avisaremos de las novedades y lanzamientos exclusivos.";
+  e.target.reset();
 });
 
 pintarCarrito();

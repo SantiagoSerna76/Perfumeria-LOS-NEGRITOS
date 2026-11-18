@@ -8,13 +8,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261118_v9">
+  <link rel="stylesheet" href="styles.css?v=20261118_v10">
 </head>
 <body>
   <canvas id="nebulosa" aria-hidden="true"></canvas>
   <canvas id="estrellas" aria-hidden="true"></canvas>
 
-  <p class="aviso">Frascos 1.1 y Decants de 30, 50 y 100 ml · Precios por mayor por WhatsApp</p>
+  <div class="aviso" id="top-aviso">
+    <div class="aviso-ticker">
+      <span>🔥 <strong>COMBO DÚO:</strong> Lleva 2 Frascos y ahorra <strong>$15.000</strong></span>
+      <span class="separador-punto">✦</span>
+      <span>🚚 <strong>ENVÍO GRATIS:</strong> En compras superiores a $180.000</span>
+      <span class="separador-punto">✦</span>
+      <span>🧪 <strong>TRÍO DECANTS:</strong> 3 Decants con Sello Molecular y <strong>-$10.000 OFF</strong></span>
+      <span class="separador-punto">✦</span>
+      <span>🎁 <strong>CUPÓN VIP:</strong> Código <strong>LAIR10</strong> (-$10.000)</span>
+    </div>
+  </div>
 
   <header class="cabecera">
     <nav class="menu" aria-label="Principal">
@@ -36,6 +46,7 @@
           <a href="#fila-D-nicho">Nicho</a>
         </div>
       </div>
+      <a href="#promociones" class="menu-link-promo">🔥 Ofertas & Combos</a>
       <a href="#decants-guia">Decants & Sello +8H</a>
       <a href="#evidencia-molecular">Calidad 1.1</a>
       <a href="#dudas-faq">Dudas Frecuentes</a>
@@ -52,7 +63,7 @@
         <p>Frascos 1.1 completos sellados de fábrica en estuches de lujo y latas originales. Y en decants atomizadores, nuestro exclusivo <strong>Sello de Fijación Molecular (+8 Horas)</strong>.</p>
         <div class="hero-acciones">
           <a class="btn" href="#hombre">Ver perfumes</a>
-          <a class="btn btn-claro" href="#decants">Precios y Combos</a>
+          <a class="btn btn-claro" href="#promociones">Combos & Ofertas</a>
         </div>
       </div>
       <div class="hero-logo-showcase" aria-hidden="true">
@@ -67,6 +78,100 @@
         <span>Lattafa</span><span>Afnan</span><span>Armaf</span><span>Al Haramain</span><span>Rasasi</span><span>Bharara</span><span>Dior</span><span>Chanel</span><span>Creed</span><span>Paco Rabanne</span><span>Carolina Herrera</span><span>Jean Paul Gaultier</span><span>Giorgio Armani</span><span>Versace</span><span>Valentino</span><span>Xerjoff</span><span>Parfums de Marly</span><span>Maison Francis Kurkdjian</span><span>Lancôme</span><span>Moschino</span><span>Victoria's Secret</span><span>Ariana Grande</span><span>Montblanc</span><span>Lacoste</span>
       </div>
     </div>
+
+    <!-- Sección Exclusiva: Combos & Descuentos Automáticos -->
+    <section class="seccion promociones-seccion" id="promociones">
+      <div class="guia-cabecera">
+        <span class="molecular-tag tag-oferta">PROMOCIONES EXCLUSIVAS</span>
+        <h2 class="titulo">Combos de Lujo & Ahorro Directo</h2>
+        <p class="sub">Entre más disfrutas de la alta perfumería, mayor es tu ahorro. Los descuentos se aplican automáticamente en tu carrito al agregar las fragancias.</p>
+      </div>
+
+      <div class="promociones-grid">
+        <!-- Card 1: Dúo Colección -->
+        <div class="promo-card promo-card-destacada">
+          <div class="promo-badge-flotante">MÁS POPULAR</div>
+          <div class="promo-cabecera">
+            <span class="promo-icono">💎</span>
+            <h3>Dúo Colección 1.1</h3>
+            <p class="promo-desc">Lleva 2 Frascos 1.1 completos sellados de fábrica (Combina Diseñador, Árabes o Nicho).</p>
+          </div>
+          <div class="promo-ahorro-caja">
+            <span class="promo-ahorro-label">Ahorro Inmediato</span>
+            <span class="promo-ahorro-valor">-$15.000 COP</span>
+            <span class="promo-ahorro-sub">+ Envío Gratis a toda Colombia</span>
+          </div>
+          <ul class="promo-features">
+            <li>✦ Aplica en todas las fragancias de 100 ml</li>
+            <li>✦ Cofres rígidos de lujo, latas y estuches sellados</li>
+            <li>✦ Se descuenta en automático en tu carrito</li>
+          </ul>
+          <a href="#hombre" class="btn btn-promo">Armar mi Dúo</a>
+        </div>
+
+        <!-- Card 2: Trío Élite 1.1 -->
+        <div class="promo-card">
+          <div class="promo-badge-flotante">MÁXIMO AHORRO</div>
+          <div class="promo-cabecera">
+            <span class="promo-icono">👑</span>
+            <h3>Trío Élite 1.1</h3>
+            <p class="promo-desc">Lleva 3 o más Frascos 1.1 completos. El combo supremo para coleccionistas.</p>
+          </div>
+          <div class="promo-ahorro-caja">
+            <span class="promo-ahorro-label">Ahorro Inmediato</span>
+            <span class="promo-ahorro-valor">-$35.000 COP</span>
+            <span class="promo-ahorro-sub">+ Envío Prioritario Asegurado Gratis</span>
+          </div>
+          <ul class="promo-features">
+            <li>✦ Ahorras $35.000 netos de una sola vez</li>
+            <li>✦ Ideal para compartir en pareja o con amigos</li>
+            <li>✦ Despacho prioritario en empaque especial</li>
+          </ul>
+          <a href="#hombre" class="btn btn-claro btn-promo">Aprovechar Trío</a>
+        </div>
+
+        <!-- Card 3: Trío Decants Molecular -->
+        <div class="promo-card">
+          <div class="promo-badge-flotante badge-molecular">SELLO +8H</div>
+          <div class="promo-cabecera">
+            <span class="promo-icono">🧪</span>
+            <h3>Trío Cata Molecular</h3>
+            <p class="promo-desc">Lleva 3 o más Decants atomizadores con nuestra infusión de fijación extrema.</p>
+          </div>
+          <div class="promo-ahorro-caja">
+            <span class="promo-ahorro-label">Ahorro Inmediato</span>
+            <span class="promo-ahorro-valor">-$10.000 COP</span>
+            <span class="promo-ahorro-sub">3 fragancias portátiles para toda ocasión</span>
+          </div>
+          <ul class="promo-features">
+            <li>✦ Válido en decants de 30 ml, 50 ml y 100 ml</li>
+            <li>✦ Infusión de Ambroxan + Iso E Super (+8 a 10H)</li>
+            <li>✦ Atomizadores de vidrio con micro-difusión</li>
+          </ul>
+          <a href="#categorias" class="btn btn-claro btn-promo">Elegir mis Decants</a>
+        </div>
+
+        <!-- Card 4: Combo Tocador + Bolsillo -->
+        <div class="promo-card">
+          <div class="promo-cabecera">
+            <span class="promo-icono">⚡</span>
+            <h3>Combo Tocador + Bolsillo</h3>
+            <p class="promo-desc">1 Frasco 1.1 sellado de 100 ml + 1 Decant Molecular para llevar contigo.</p>
+          </div>
+          <div class="promo-ahorro-caja">
+            <span class="promo-ahorro-label">Ahorro Inmediato</span>
+            <span class="promo-ahorro-valor">-$10.000 COP</span>
+            <span class="promo-ahorro-sub">El frasco para tu casa, el decant para la calle</span>
+          </div>
+          <ul class="promo-features">
+            <li>✦ Tu fragancia favorita en casa y tu retoque en mano</li>
+            <li>✦ Decant reforzado con tecnología molecular +8H</li>
+            <li>✦ Descuento automático al juntar frasco + decant</li>
+          </ul>
+          <a href="#categorias" class="btn btn-claro btn-promo">Armar Combo Mixto</a>
+        </div>
+      </div>
+    </section>
 
     <section class="seccion buscador" id="categorias">
       <h2 class="titulo">Encuentra tu aroma</h2>
@@ -316,12 +421,62 @@
   <aside class="panel" id="panel" aria-label="Carrito" hidden>
     <div class="panel-cab">
       <h2>Tu carrito</h2>
-      <button id="cerrarCarrito" aria-label="Cerrar carrito">Cerrar</button>
+      <button id="cerrarCarrito" aria-label="Cerrar carrito">✕</button>
     </div>
+
+    <!-- Barra de progreso hacia Envío Gratis y Combos -->
+    <div class="carrito-meta-box" id="carritoMetaBox">
+      <div class="meta-progreso-barra">
+        <div class="meta-progreso-relleno" id="metaProgresoRelleno" style="width: 0%;"></div>
+      </div>
+      <p class="meta-texto" id="metaTexto">Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> + Envío Gratis 🚚</p>
+    </div>
+
+    <!-- Lista de artículos -->
     <ul id="items"></ul>
+
+    <!-- Sección de Cupones -->
+    <div class="cupon-area" id="cuponArea">
+      <div class="cupon-input-fila">
+        <input type="text" id="cuponInput" placeholder="Código de descuento" aria-label="Código de descuento">
+        <button type="button" id="btnAplicarCupon" class="btn-cupon">Aplicar</button>
+      </div>
+      <div class="cupon-chips-sugeridos">
+        <span class="cupon-chip" data-codigo="LAIR10">✦ LAIR10 (-$10k)</span>
+        <span class="cupon-chip" data-codigo="PRIMERACOMPRA">✦ PRIMERACOMPRA</span>
+      </div>
+      <p id="cuponMensaje" class="cupon-msg" hidden></p>
+    </div>
+
+    <!-- Desglose de totales y ahorros -->
+    <div class="desglose-precios" id="desglosePrecios">
+      <div class="desglose-fila">
+        <span>Subtotal</span>
+        <strong id="subtotalMonto">$0</strong>
+      </div>
+      <div class="desglose-fila descuento-fila" id="filaDescuentoCombo" hidden>
+        <span id="labelDescuentoCombo">Descuento Combo</span>
+        <strong id="montoDescuentoCombo">-$0</strong>
+      </div>
+      <div class="desglose-fila descuento-fila" id="filaDescuentoCupon" hidden>
+        <span id="labelDescuentoCupon">Cupón de Descuento</span>
+        <strong id="montoDescuentoCupon">-$0</strong>
+      </div>
+      <div class="desglose-fila">
+        <span>Envío Nacional</span>
+        <strong id="envioMonto" class="envio-gratis-txt">Por calcular</strong>
+      </div>
+      <div class="desglose-total-fila">
+        <span>Total a pagar:</span>
+        <strong id="total">$0</strong>
+      </div>
+      <div class="ahorro-callout" id="ahorroCallout" hidden>
+        ✨ ¡Estás ahorrando <strong id="ahorroMonto">$0</strong> en esta orden!
+      </div>
+    </div>
+
     <p id="nota" class="nota"></p>
-    <a class="btn" id="pedir" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-    <p class="total">Total: <strong id="total">$0</strong></p>
+    <a class="btn btn-pedir" id="pedir" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
   </aside>
 
   <!-- Modal de Detalle de Perfume: Acordes Olfativos, Precios y Compra Directa -->
@@ -353,8 +508,8 @@
   </div>
 
   <script src="fondo.js?v=lujo6"></script>
-  <script src="productos.js?v=20261118_v9"></script>
-  <script src="galeria_manifest.js?v=20261118_v9"></script>
-  <script src="script.js?v=20261118_v9"></script>
+  <script src="productos.js?v=20261118_v10"></script>
+  <script src="galeria_manifest.js?v=20261118_v10"></script>
+  <script src="script.js?v=20261118_v10"></script>
 </body>
 </html>
