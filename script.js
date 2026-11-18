@@ -166,15 +166,9 @@ function pintar() {
   }
 }
 
-// ============ ANIMACIÓN FLUIDA Y ELEGANTE DE CARRUSELES ============
-const animacionesCarrusel = new WeakMap();
-
+// ============ SCROLL NATIVO SUAVE PARA CARRUSELES ============
 function desplazarCarruselSuave(pista, dir) {
   if (!pista) return;
-
-  if (animacionesCarrusel.has(pista)) {
-    cancelAnimationFrame(animacionesCarrusel.get(pista));
-  }
 
   const tarjetaEl = pista.querySelector(".tarjeta");
   const gap = 20;
@@ -197,38 +191,24 @@ function desplazarCarruselSuave(pista, dir) {
     destino = Math.max(0, Math.min(destino, maxScroll));
   }
 
-  const delta = destino - inicio;
-  if (Math.abs(delta) < 2) return;
-
-  const duracion = Math.min(800, Math.max(680, Math.abs(delta) * 0.52));
-  const tiempoInicio = performance.now();
+  if (Math.abs(destino - inicio) < 2) return;
 
   pista.style.scrollSnapType = "none";
-  pista.style.scrollBehavior = "auto";
+  pista.scrollTo({ left: destino, behavior: "smooth" });
 
-  function easeOutQuint(t) {
-    return 1 - Math.pow(1 - t, 5);
-  }
-
-  function animar(tiempoActual) {
-    const transcurrido = tiempoActual - tiempoInicio;
-    const progreso = Math.min(transcurrido / duracion, 1);
-    const factor = easeOutQuint(progreso);
-
-    pista.scrollLeft = Math.round(inicio + (delta * factor));
-
-    if (progreso < 1) {
-      const id = requestAnimationFrame(animar);
-      animacionesCarrusel.set(pista, id);
-    } else {
-      pista.scrollLeft = destino;
+  // Restaurar snap después de que termine el scroll
+  let timer;
+  const restaurar = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
       pista.style.scrollSnapType = "x mandatory";
-      animacionesCarrusel.delete(pista);
-    }
-  }
-
-  const animId = requestAnimationFrame(animar);
-  animacionesCarrusel.set(pista, animId);
+      pista.removeEventListener("scrollend", onEnd);
+    }, 120);
+  };
+  const onEnd = () => restaurar();
+  pista.addEventListener("scrollend", onEnd, { once: true });
+  // Fallback por si scrollend no dispara
+  setTimeout(() => restaurar(), 900);
 }
 
 // ============ MODAL DE DETALLE: ACORDES PRINCIPALES Y COMPRA ============
