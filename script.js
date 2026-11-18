@@ -312,7 +312,7 @@ function abrirModalPerfume(id, dirAnim = 0) {
               <span class="modal-precio-valor" id="modalPrecioValor">${cop(p.pres[t].precio)}</span>
               <span class="modal-sub-presentacion" id="modalSubPresentacion">${p.pres[t].sub}</span>
             </div>
-            <span class="modal-fijacion-tag">+8H Fijación Molecular</span>
+            <span class="modal-fijacion-tag" id="modalFijacionTag">${p.pres[t].tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica"}</span>
           </div>
 
           <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
@@ -439,6 +439,8 @@ document.addEventListener("click", (e) => {
     }
     const subEl = $("#modalSubPresentacion");
     if (subEl) subEl.textContent = p.pres[idxTalla].sub;
+    const tagEl = $("#modalFijacionTag");
+    if (tagEl) tagEl.textContent = p.pres[idxTalla].tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica";
 
         // Reflejar en tarjeta de fondo (Optimizado: solo la tarjeta activa)
     const cardEl = document.querySelector(`.tarjeta[data-perfume="${perfumeModalActual}"]`);
