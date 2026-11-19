@@ -220,14 +220,12 @@ function pintar() {
 }
 
 // ============ SCROLL SUAVE — 1 TARJETA A LA VEZ ============
-// Mapa de índice actual por carrusel (key = pista element)
-const _carruselIdx = new WeakMap();
-// Flag para bloquear doble-click mientras anima
+// Flag para bloquear doble-click rápido mientras anima
 const _carruselAnimando = new WeakMap();
 
 function desplazarCarruselSuave(pista, dir) {
   if (!pista) return;
-  if (_carruselAnimando.get(pista)) return; // bloquea hasta que termine
+  if (_carruselAnimando.get(pista)) return;
 
   const tarjetaEl = pista.querySelector(".tarjeta");
   if (!tarjetaEl) return;
@@ -236,36 +234,27 @@ function desplazarCarruselSuave(pista, dir) {
   const anchoTarjeta = tarjetaEl.offsetWidth + gap;
   const totalTarjetas = pista.querySelectorAll(".tarjeta").length;
 
-  // Calcular índice actual a partir del scroll real (snap al más cercano)
-  let idxActual = _carruselIdx.has(pista)
-    ? _carruselIdx.get(pista)
-    : Math.round(pista.scrollLeft / anchoTarjeta);
-
+  // Leer siempre la posición física real (así jamás se desincroniza al mover la barra manual)
+  const idxActual = Math.round(pista.scrollLeft / anchoTarjeta);
   let idxDestino = idxActual + dir;
 
-  // Wrap circular
+  // Wrap circular elegante
   if (idxDestino < 0) idxDestino = totalTarjetas - 1;
   if (idxDestino >= totalTarjetas) idxDestino = 0;
 
   const scrollDestino = idxDestino * anchoTarjeta;
 
   _carruselAnimando.set(pista, true);
-  _carruselIdx.set(pista, idxDestino);
-
   pista.scrollTo({ left: scrollDestino, behavior: "smooth" });
 
-  // Liberar bloqueo cuando termina la animación
   const liberar = () => {
     _carruselAnimando.set(pista, false);
     pista.removeEventListener("scrollend", liberar);
   };
   pista.addEventListener("scrollend", liberar, { once: true });
-  // Fallback: liberar después de 600ms si scrollend no dispara
   setTimeout(() => {
-    if (_carruselAnimando.get(pista)) {
-      _carruselAnimando.set(pista, false);
-    }
-  }, 600);
+    _carruselAnimando.set(pista, false);
+  }, 450);
 }
 
 // ============ MODAL DE DETALLE: ACORDES PRINCIPALES Y COMPRA ============
