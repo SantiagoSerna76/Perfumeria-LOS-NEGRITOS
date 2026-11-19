@@ -219,49 +219,53 @@ function pintar() {
   }
 }
 
-// ============ SCROLL NATIVO SUAVE PARA CARRUSELES ============
+// ============ SCROLL SUAVE — 1 TARJETA A LA VEZ ============
+// Mapa de índice actual por carrusel (key = pista element)
+const _carruselIdx = new WeakMap();
+// Flag para bloquear doble-click mientras anima
+const _carruselAnimando = new WeakMap();
+
 function desplazarCarruselSuave(pista, dir) {
   if (!pista) return;
+  if (_carruselAnimando.get(pista)) return; // bloquea hasta que termine
 
   const tarjetaEl = pista.querySelector(".tarjeta");
-  const gap = 20;
-  const anchoTarjeta = tarjetaEl ? (tarjetaEl.offsetWidth + gap) : 260;
+  if (!tarjetaEl) return;
 
-  const tarjetasVisibles = Math.max(1, Math.floor(pista.clientWidth / anchoTarjeta));
-  const cantidadMover = tarjetasVisibles >= 4 ? 3 : (tarjetasVisibles >= 2 ? 2 : 1);
-  const distanciaPaso = cantidadMover * anchoTarjeta;
+  const gap = parseFloat(getComputedStyle(pista).gap) || 22;
+  const anchoTarjeta = tarjetaEl.offsetWidth + gap;
+  const totalTarjetas = pista.querySelectorAll(".tarjeta").length;
 
-  const inicio = pista.scrollLeft;
-  const maxScroll = pista.scrollWidth - pista.clientWidth;
+  // Calcular índice actual a partir del scroll real (snap al más cercano)
+  let idxActual = _carruselIdx.has(pista)
+    ? _carruselIdx.get(pista)
+    : Math.round(pista.scrollLeft / anchoTarjeta);
 
-  let destino = inicio + (dir * distanciaPaso);
+  let idxDestino = idxActual + dir;
 
-  if (dir > 0 && inicio >= maxScroll - 15) {
-    destino = 0;
-  } else if (dir < 0 && inicio <= 15) {
-    destino = maxScroll;
-  } else {
-    destino = Math.max(0, Math.min(destino, maxScroll));
-  }
+  // Wrap circular
+  if (idxDestino < 0) idxDestino = totalTarjetas - 1;
+  if (idxDestino >= totalTarjetas) idxDestino = 0;
 
-  if (Math.abs(destino - inicio) < 2) return;
+  const scrollDestino = idxDestino * anchoTarjeta;
 
-  pista.style.scrollSnapType = "none";
-  pista.scrollTo({ left: destino, behavior: "smooth" });
+  _carruselAnimando.set(pista, true);
+  _carruselIdx.set(pista, idxDestino);
 
-  // Restaurar snap después de que termine el scroll
-  let timer;
-  const restaurar = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      pista.style.scrollSnapType = "x mandatory";
-      pista.removeEventListener("scrollend", onEnd);
-    }, 120);
+  pista.scrollTo({ left: scrollDestino, behavior: "smooth" });
+
+  // Liberar bloqueo cuando termina la animación
+  const liberar = () => {
+    _carruselAnimando.set(pista, false);
+    pista.removeEventListener("scrollend", liberar);
   };
-  const onEnd = () => restaurar();
-  pista.addEventListener("scrollend", onEnd, { once: true });
-  // Fallback por si scrollend no dispara
-  setTimeout(() => restaurar(), 900);
+  pista.addEventListener("scrollend", liberar, { once: true });
+  // Fallback: liberar después de 600ms si scrollend no dispara
+  setTimeout(() => {
+    if (_carruselAnimando.get(pista)) {
+      _carruselAnimando.set(pista, false);
+    }
+  }, 600);
 }
 
 // ============ MODAL DE DETALLE: ACORDES PRINCIPALES Y COMPRA ============

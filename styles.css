@@ -208,15 +208,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .carrusel-pista {
   display: flex;
   gap: 1.35rem;
-  overflow-x: auto;
+  overflow-x: scroll;
   scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
   padding: 0.8rem 0.4rem 1.6rem;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(212, 175, 106, 0.35) transparent;
-  will-change: scroll-position;
-  contain: layout paint;
 }
 .carrusel-pista::-webkit-scrollbar {
   height: 4px;
@@ -232,9 +231,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   flex: 0 0 clamp(225px, 21.5vw, 260px);
   scroll-snap-align: start;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
-  contain: layout style;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 .carrusel-pista .tarjeta:hover {
   transform: translateY(-8px);
