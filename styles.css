@@ -209,18 +209,19 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   display: flex;
   gap: 1.35rem;
   overflow-x: auto;
-  padding: 0.8rem 0.4rem 1.8rem;
+  padding: 0.8rem 0.4rem 2rem;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(212, 175, 106, 0.45) rgba(255, 255, 255, 0.02);
 }
 .carrusel-pista::-webkit-scrollbar {
-  height: 6px;
+  height: 7px;
 }
 .carrusel-pista::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.03);
   border-radius: 999px;
+  margin: 0 clamp(8px, 2.5vw, 25px);
 }
 .carrusel-pista::-webkit-scrollbar-thumb {
   background: rgba(212, 175, 106, 0.45);
@@ -228,9 +229,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   cursor: grab;
   transition: background 0.2s ease;
 }
-.carrusel-pista::-webkit-scrollbar-thumb:hover,
+.carrusel-pista::-webkit-scrollbar-thumb:hover {
+  background: var(--oro-claro);
+}
 .carrusel-pista::-webkit-scrollbar-thumb:active {
   background: var(--oro);
+  cursor: grabbing;
 }
 .carrusel-pista .tarjeta {
   flex: 0 0 clamp(225px, 21.5vw, 260px);

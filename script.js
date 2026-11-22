@@ -219,7 +219,7 @@ function pintar() {
   }
 }
 
-// ============ SCROLL SUAVE — 1 TARJETA A LA VEZ ============
+// ============ SCROLL SUAVE — SINCRONIZACIÓN PERFECTA BARRA + BOTONES ============
 // Flag para bloquear doble-click rápido mientras anima
 const _carruselAnimando = new WeakMap();
 
@@ -232,17 +232,27 @@ function desplazarCarruselSuave(pista, dir) {
 
   const gap = parseFloat(getComputedStyle(pista).gap) || 22;
   const anchoTarjeta = tarjetaEl.offsetWidth + gap;
-  const totalTarjetas = pista.querySelectorAll(".tarjeta").length;
+  const maxScroll = pista.scrollWidth - pista.clientWidth;
+  if (maxScroll <= 0) return;
 
-  // Leer siempre la posición física real (así jamás se desincroniza al mover la barra manual)
-  const idxActual = Math.round(pista.scrollLeft / anchoTarjeta);
-  let idxDestino = idxActual + dir;
+  const posActual = pista.scrollLeft;
 
-  // Wrap circular elegante
-  if (idxDestino < 0) idxDestino = totalTarjetas - 1;
-  if (idxDestino >= totalTarjetas) idxDestino = 0;
-
-  const scrollDestino = idxDestino * anchoTarjeta;
+  let scrollDestino;
+  if (dir > 0) {
+    if (posActual >= maxScroll - 8) {
+      scrollDestino = 0; // Wrap al inicio
+    } else {
+      const idxSiguiente = Math.floor((posActual + 5) / anchoTarjeta) + 1;
+      scrollDestino = Math.min(maxScroll, idxSiguiente * anchoTarjeta);
+    }
+  } else {
+    if (posActual <= 8) {
+      scrollDestino = maxScroll; // Wrap al final
+    } else {
+      const idxAnterior = Math.ceil((posActual - 5) / anchoTarjeta) - 1;
+      scrollDestino = Math.max(0, idxAnterior * anchoTarjeta);
+    }
+  }
 
   _carruselAnimando.set(pista, true);
   pista.scrollTo({ left: scrollDestino, behavior: "smooth" });
@@ -254,7 +264,7 @@ function desplazarCarruselSuave(pista, dir) {
   pista.addEventListener("scrollend", liberar, { once: true });
   setTimeout(() => {
     _carruselAnimando.set(pista, false);
-  }, 450);
+  }, 400);
 }
 
 // ============ MODAL DE DETALLE: ACORDES PRINCIPALES Y COMPRA ============
