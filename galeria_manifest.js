@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-16T23:49:55.307512
-// 105 products, 249 photos
+// Generated: 2026-11-21T19:58:06.486568
+// 119 products, 255 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -22,7 +22,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "armaf-island-breeze": ["images/armaf-island-breeze.webp"],
   "armaf-odyssey-artisto": ["images/armaf-odyssey-artisto.webp", "images/armaf-odyssey-artisto-2.webp"],
   "armaf-odyssey-candee": ["images/armaf-odyssey-candee.webp"],
-  "armaf-odyssey-homme": ["images/armaf-odyssey-homme.webp", "images/armaf-odyssey-homme-2.webp", "images/armaf-odyssey-homme-mano.webp"],
+  "armaf-odyssey-homme": ["images/armaf-odyssey-homme.webp", "images/armaf-odyssey-homme-2.webp", "images/armaf-odyssey-homme-3.webp", "images/armaf-odyssey-homme-mano.webp"],
   "armaf-odyssey-homme-white": ["images/armaf-odyssey-homme-white.webp", "images/armaf-odyssey-homme-white-mano.webp"],
   "armaf-odyssey-mandarin-sky": ["images/armaf-odyssey-mandarin-sky.webp", "images/armaf-odyssey-mandarin-sky-mano.webp"],
   "armaf-odyssey-marshmallow": ["images/armaf-odyssey-marshmallow.webp", "images/armaf-odyssey-marshmallow-2.webp", "images/armaf-odyssey-marshmallow-3.webp"],
@@ -30,16 +30,26 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "armaf-odyssey-spectra": ["images/armaf-odyssey-spectra.webp", "images/armaf-odyssey-spectra-2.webp", "images/armaf-odyssey-spectra-mano.webp"],
   "armaf-odyssey-tyrant": ["images/armaf-odyssey-tyrant.webp", "images/armaf-odyssey-tyrant-mano.webp"],
   "armaf-yum-yum": ["images/armaf-yum-yum.webp"],
+  "banner_lujo_lair": ["images/banner_lujo_lair.webp"],
   "bharara-king-parfum": ["images/bharara-king-parfum.webp", "images/bharara-king-parfum-2.webp", "images/bharara-king-parfum-3.webp"],
   "bharara-niche-femme": ["images/bharara-niche-femme.webp", "images/bharara-niche-femme-2.webp", "images/bharara-niche-femme-lujo.webp"],
   "bharara-rose": ["images/bharara-rose.webp"],
   "bharara-viking-dubai": ["images/bharara-viking-dubai.webp", "images/bharara-viking-dubai-2.webp"],
+  "carolina-herrera-212-vip-black": ["images/carolina-herrera-212-vip-black.webp", "images/carolina-herrera-212-vip-black-2.webp"],
+  "carolina-herrera-ch-men": ["images/carolina-herrera-ch-men.webp", "images/carolina-herrera-ch-men-2.webp"],
+  "chanel-allure-homme-sport": ["images/chanel-allure-homme-sport.webp", "images/chanel-allure-homme-sport-2.webp", "images/chanel-allure-homme-sport-3.webp"],
+  "chanel-bleu-de-chanel": ["images/chanel-bleu-de-chanel.webp", "images/chanel-bleu-de-chanel-2.webp"],
+  "diesel-diesel-plus": ["images/diesel-diesel-plus.webp", "images/diesel-diesel-plus-2.webp"],
+  "dior-fahrenheit": ["images/dior-fahrenheit.webp", "images/dior-fahrenheit-2.webp"],
+  "dior-sauvage": ["images/dior-sauvage.webp", "images/dior-sauvage-2.webp"],
   "dior-sauvage-elixir": ["images/dior-sauvage-elixir.webp", "images/dior-sauvage-elixir-2.webp", "images/dior-sauvage-elixir-lujo.webp"],
   "dumont-paris-nitro-red": ["images/dumont-paris-nitro-red.webp", "images/dumont-paris-nitro-red-2.webp"],
   "dumont-paris-nitro-red-intensamente": ["images/dumont-paris-nitro-red-intensamente.webp"],
   "giardini-di-toscana-bianco-latte": ["images/giardini-di-toscana-bianco-latte.webp"],
+  "giorgio-armani-acqua-di-gio": ["images/giorgio-armani-acqua-di-gio.webp", "images/giorgio-armani-acqua-di-gio-2.webp", "images/giorgio-armani-acqua-di-gio-3.webp"],
   "jean-paul-gaultier-le-male": ["images/jean-paul-gaultier-le-male.webp", "images/jean-paul-gaultier-le-male-2.webp", "images/jean-paul-gaultier-le-male-lujo.webp"],
   "jean-paul-gaultier-le-male-elixir": ["images/jean-paul-gaultier-le-male-elixir.webp", "images/jean-paul-gaultier-le-male-elixir-2.webp", "images/jean-paul-gaultier-le-male-elixir-lujo.webp"],
+  "jean-paul-gaultier-scandal-pour-homme": ["images/jean-paul-gaultier-scandal-pour-homme.webp", "images/jean-paul-gaultier-scandal-pour-homme-2.webp", "images/jean-paul-gaultier-scandal-pour-homme-3.webp"],
   "lattafa-afeef": ["images/lattafa-afeef.webp", "images/lattafa-afeef-2.webp", "images/lattafa-afeef-mano.webp"],
   "lattafa-ajwad": ["images/lattafa-ajwad.webp", "images/lattafa-ajwad-2.webp", "images/lattafa-ajwad-mano.webp"],
   "lattafa-amatista": ["images/lattafa-amatista.webp", "images/lattafa-amatista-2.webp", "images/lattafa-amatista-3.webp"],
@@ -95,7 +105,11 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "orientica-royal-amber": ["images/orientica-royal-amber.webp", "images/orientica-royal-amber-2.webp"],
   "orientica-royal-bleu": ["images/orientica-royal-bleu.webp", "images/orientica-royal-bleu-2.webp", "images/orientica-royal-bleu-3.webp"],
   "orientica-velvet-gold": ["images/orientica-velvet-gold.webp", "images/orientica-velvet-gold-2.webp", "images/orientica-velvet-gold-3.webp"],
+  "paco-rabanne-invictus": ["images/paco-rabanne-invictus.webp", "images/paco-rabanne-invictus-2.webp", "images/paco-rabanne-invictus-3.webp"],
   "paco-rabanne-invictus-parfum": ["images/paco-rabanne-invictus-parfum.webp"],
+  "paco-rabanne-invictus-victory": ["images/paco-rabanne-invictus-victory.webp", "images/paco-rabanne-invictus-victory-2.webp"],
+  "paco-rabanne-one-million": ["images/paco-rabanne-one-million.webp", "images/paco-rabanne-one-million-2.webp", "images/paco-rabanne-one-million-3.webp"],
+  "paco-rabanne-one-million-lucky": ["images/paco-rabanne-one-million-lucky.webp", "images/paco-rabanne-one-million-lucky-2.webp", "images/paco-rabanne-one-million-lucky-3.webp"],
   "paco-rabanne-victory-absolu": ["images/paco-rabanne-victory-absolu.webp"],
   "paco-rabanne-victory-elixir": ["images/paco-rabanne-victory-elixir.webp"],
   "parfums-de-marly-kalan": ["images/parfums-de-marly-kalan.webp"],
