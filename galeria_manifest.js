@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-21T20:13:30.046481
-// 120 products, 255 photos
+// Generated: 2026-11-21T20:22:23.721568
+// 120 products, 257 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -110,7 +110,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "paco-rabanne-invictus-victory": ["images/paco-rabanne-invictus-victory.webp", "images/paco-rabanne-invictus-victory-2.webp"],
   "paco-rabanne-one-million": ["images/paco-rabanne-one-million.webp", "images/paco-rabanne-one-million-2.webp"],
   "paco-rabanne-one-million-lucky": ["images/paco-rabanne-one-million-lucky.webp", "images/paco-rabanne-one-million-lucky-2.webp", "images/paco-rabanne-one-million-lucky-3.webp"],
-  "paco-rabanne-one-million-parfum": ["images/paco-rabanne-one-million-parfum.webp"],
+  "paco-rabanne-one-million-parfum": ["images/paco-rabanne-one-million-parfum.webp", "images/paco-rabanne-one-million-parfum-2.webp", "images/paco-rabanne-one-million-parfum-3.webp"],
   "paco-rabanne-victory-absolu": ["images/paco-rabanne-victory-absolu.webp"],
   "paco-rabanne-victory-elixir": ["images/paco-rabanne-victory-elixir.webp"],
   "parfums-de-marly-kalan": ["images/parfums-de-marly-kalan.webp"],
