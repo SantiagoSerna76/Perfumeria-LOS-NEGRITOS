@@ -284,7 +284,6 @@ const CATALOGO = [
   ["Dolce & Gabbana", "K Parfum", "H", 52000, null, ["amaderado","aromático","cítrico","cálido especiado","fresco especiado"]],
   ["Le Labo", "Santal 33", "U", 50000, null, ["amaderado","atalcado","cuero","cálido especiado","violeta","aromático"]],
   ["Swiss Army", "Classic", "H", 50000, null, ["aromático","verde","fresco especiado","cítrico","amaderado"]],
-  ["Jean Paul Gaultier", "Le Beau", "H", 65000, null, ["dulce","coco","avainillado","cítrico","aromático","amaderado"]],
   ["Carolina Herrera", "212 VIP Black Red", "H", 50000, 0, ["cálido especiado","dulce","cuero","aromático","ahumado"]],
   ["Giorgio Armani", "Stronger With You", "H", 60000, null, ["avainillado","cálido especiado","dulce","aromático","amaderado"]],
   ["Carolina Herrera", "212 Heroes", "H", 52000, 0, ["afrutados","aromático","dulce","fresco especiado","amaderado"]],

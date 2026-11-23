@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-23T14:22:52.282008
-// 206 products, 440 photos
+// Generated: 2026-11-23T14:52:14.724852
+// 208 products, 445 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -48,6 +48,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "carolina-herrera-212-vip-black": ["images/carolina-herrera-212-vip-black.webp", "images/carolina-herrera-212-vip-black-2.webp"],
   "carolina-herrera-212-vip-black-red": ["images/carolina-herrera-212-vip-black-red.webp"],
   "carolina-herrera-212-vip-men": ["images/carolina-herrera-212-vip-men.webp", "images/carolina-herrera-212-vip-men-2.webp"],
+  "carolina-herrera-212-vip-men-wins": ["images/carolina-herrera-212-vip-men-wins.webp", "images/carolina-herrera-212-vip-men-wins-2.webp", "images/carolina-herrera-212-vip-men-wins-3.webp"],
   "carolina-herrera-bad-boy": ["images/carolina-herrera-bad-boy.webp", "images/carolina-herrera-bad-boy-2.webp"],
   "carolina-herrera-ch-men": ["images/carolina-herrera-ch-men.webp", "images/carolina-herrera-ch-men-2.webp"],
   "cartier-declaration": ["images/cartier-declaration.webp", "images/cartier-declaration-2.webp", "images/cartier-declaration-3.webp"],
@@ -71,6 +72,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "gilles-cantuel-arsenal": ["images/gilles-cantuel-arsenal.webp"],
   "giorgio-armani-acqua-di-gio": ["images/giorgio-armani-acqua-di-gio.webp", "images/giorgio-armani-acqua-di-gio-2.webp", "images/giorgio-armani-acqua-di-gio-3.webp"],
   "giorgio-armani-acqua-di-gio-profondo": ["images/giorgio-armani-acqua-di-gio-profondo.webp", "images/giorgio-armani-acqua-di-gio-profondo-2.webp"],
+  "giorgio-armani-acqua-di-gio-profumo": ["images/giorgio-armani-acqua-di-gio-profumo.webp", "images/giorgio-armani-acqua-di-gio-profumo-2.webp"],
   "giorgio-armani-stronger-with-you": ["images/giorgio-armani-stronger-with-you.webp", "images/giorgio-armani-stronger-with-you-2.webp"],
   "giorgio-armani-stronger-with-you-intensely": ["images/giorgio-armani-stronger-with-you-intensely.webp", "images/giorgio-armani-stronger-with-you-intensely-2.webp"],
   "givenchy-blue-label": ["images/givenchy-blue-label.webp"],
