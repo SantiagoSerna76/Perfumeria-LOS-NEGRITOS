@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-24T14:29:50.959476
-// 319 products, 691 photos
+// Generated: 2026-11-24T15:19:51.653862
+// 320 products, 700 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -96,10 +96,10 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "chanel-chance-tendre": ["images/chanel-chance-tendre.webp", "images/chanel-chance-tendre-2.webp"],
   "chanel-chanel-no-5": ["images/chanel-chanel-no-5-2.webp", "images/chanel-chanel-no-5.webp"],
   "chanel-coco-mademoiselle": ["images/chanel-coco-mademoiselle.webp", "images/chanel-coco-mademoiselle-2.webp"],
-  "creed-aventus": ["images/creed-aventus.webp", "images/creed-aventus-2.webp"],
-  "creed-green-irish-tweed": ["images/creed-green-irish-tweed.webp", "images/creed-green-irish-tweed-2.webp"],
-  "creed-millesime-imperial": ["images/creed-millesime-imperial.webp", "images/creed-millesime-imperial-2.webp"],
-  "creed-silver-mountain-water": ["images/creed-silver-mountain-water.webp", "images/creed-silver-mountain-water-2.webp"],
+  "creed-aventus": ["images/creed-aventus.webp", "images/creed-aventus-2.webp", "images/creed-aventus-3.webp"],
+  "creed-green-irish-tweed": ["images/creed-green-irish-tweed.webp", "images/creed-green-irish-tweed-2.webp", "images/creed-green-irish-tweed-3.webp"],
+  "creed-millesime-imperial": ["images/creed-millesime-imperial.webp", "images/creed-millesime-imperial-2.webp", "images/creed-millesime-imperial-3.webp"],
+  "creed-silver-mountain-water": ["images/creed-silver-mountain-water.webp", "images/creed-silver-mountain-water-2.webp", "images/creed-silver-mountain-water-3.webp"],
   "diesel-diesel-plus": ["images/diesel-diesel-plus.webp", "images/diesel-diesel-plus-2.webp"],
   "diesel-diesel-plus-black-femenine": ["images/diesel-diesel-plus-black-femenine.webp", "images/diesel-diesel-plus-black-femenine-2.webp"],
   "diesel-diesel-plus-femenine": ["images/diesel-diesel-plus-femenine.webp", "images/diesel-diesel-plus-femenine-2.webp"],
@@ -227,10 +227,11 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "le-labo-bergamote-22": ["images/le-labo-bergamote-22.webp"],
   "le-labo-santal-33": ["images/le-labo-santal-33-2.webp", "images/le-labo-santal-33.webp"],
   "loewe-solo-loewe": ["images/loewe-solo-loewe.webp"],
+  "lorenzo-pazzaglia-summer-hammer": ["images/lorenzo-pazzaglia-summer-hammer.webp", "images/lorenzo-pazzaglia-summer-hammer-2.webp", "images/lorenzo-pazzaglia-summer-hammer-3.webp"],
   "louis-vuitton-california-dream": ["images/louis-vuitton-california-dream.webp", "images/louis-vuitton-california-dream-2.webp"],
-  "louis-vuitton-ombre-nomade": ["images/louis-vuitton-ombre-nomade.webp", "images/louis-vuitton-ombre-nomade-2.webp", "images/louis-vuitton-ombre-nomade-lujo.webp"],
+  "louis-vuitton-ombre-nomade": ["images/louis-vuitton-ombre-nomade.webp", "images/louis-vuitton-ombre-nomade-2.webp", "images/louis-vuitton-ombre-nomade-3.webp"],
   "maison-francis-kurkdjian-baccarat-rouge-540": ["images/maison-francis-kurkdjian-baccarat-rouge-540-2.webp", "images/maison-francis-kurkdjian-baccarat-rouge-540.webp"],
-  "montale-arabians-tonka": ["images/montale-arabians-tonka.webp", "images/montale-arabians-tonka-2.webp"],
+  "montale-arabians-tonka": ["images/montale-arabians-tonka.webp", "images/montale-arabians-tonka-2.webp", "images/montale-arabians-tonka-3.webp"],
   "montale-intense-cafe": ["images/montale-intense-cafe.webp", "images/montale-intense-cafe-2.webp"],
   "montale-roses-musk": ["images/montale-roses-musk.webp", "images/montale-roses-musk-2.webp"],
   "montale-starry-nights": ["images/montale-starry-nights.webp", "images/montale-starry-nights-2.webp"],
@@ -275,7 +276,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "paco-rabanne-victory-elixir": ["images/paco-rabanne-victory-elixir.webp", "images/paco-rabanne-victory-elixir-2.webp", "images/paco-rabanne-victory-elixir-3.webp"],
   "parfums-de-marly-kalan": ["images/parfums-de-marly-kalan.webp"],
   "parfums-de-marly-layton": ["images/parfums-de-marly-layton.webp", "images/parfums-de-marly-layton-2.webp"],
-  "parfums-de-marly-pegasus": ["images/parfums-de-marly-pegasus.webp", "images/parfums-de-marly-pegasus-2.webp"],
+  "parfums-de-marly-pegasus": ["images/parfums-de-marly-pegasus.webp", "images/parfums-de-marly-pegasus-2.webp", "images/parfums-de-marly-pegasus-3.webp"],
   "paris-corner-marshmallow-blush": ["images/paris-corner-marshmallow-blush.webp", "images/paris-corner-marshmallow-blush-2.webp", "images/paris-corner-marshmallow-blush-3.webp"],
   "paris-hilton-can-can": ["images/paris-hilton-can-can.webp", "images/paris-hilton-can-can-2.webp"],
   "paris-hilton-dazzle": ["images/paris-hilton-dazzle.webp", "images/paris-hilton-dazzle-2.webp"],
