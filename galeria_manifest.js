@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-24T14:25:07.614294
-// 319 products, 696 photos
+// Generated: 2026-11-24T14:29:50.959476
+// 319 products, 691 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -29,7 +29,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "armaf-club-de-nuit-sillage": ["images/armaf-club-de-nuit-sillage.webp", "images/armaf-club-de-nuit-sillage-mano.webp"],
   "armaf-club-de-nuit-woman": ["images/armaf-club-de-nuit-woman.webp", "images/armaf-club-de-nuit-woman-2.webp"],
   "armaf-go-mango": ["images/armaf-go-mango.webp", "images/armaf-go-mango-2.webp", "images/armaf-go-mango-3.webp"],
-  "armaf-island-bliss": ["images/armaf-island-bliss.webp", "images/armaf-island-bliss-2.webp", "images/armaf-island-bliss-3.webp"],
+  "armaf-island-bliss": ["images/armaf-island-bliss.webp", "images/armaf-island-bliss-2.webp"],
   "armaf-island-breeze": ["images/armaf-island-breeze.webp", "images/armaf-island-breeze-2.webp"],
   "armaf-odyssey-artisto": ["images/armaf-odyssey-artisto.webp", "images/armaf-odyssey-artisto-2.webp"],
   "armaf-odyssey-candee": ["images/armaf-odyssey-candee.webp", "images/armaf-odyssey-candee-2.webp"],
@@ -40,7 +40,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "armaf-odyssey-mega": ["images/armaf-odyssey-mega.webp", "images/armaf-odyssey-mega-2.webp", "images/armaf-odyssey-mega-3.webp"],
   "armaf-odyssey-spectra": ["images/armaf-odyssey-spectra.webp", "images/armaf-odyssey-spectra-2.webp", "images/armaf-odyssey-spectra-mano.webp"],
   "armaf-odyssey-tyrant": ["images/armaf-odyssey-tyrant.webp", "images/armaf-odyssey-tyrant-mano.webp"],
-  "armaf-yum-yum": ["images/armaf-yum-yum.webp", "images/armaf-yum-yum-2.webp", "images/armaf-yum-yum-3.webp", "images/armaf-yum-yum-4.webp"],
+  "armaf-yum-yum": ["images/armaf-yum-yum.webp", "images/armaf-yum-yum-2.webp"],
   "azzaro-the-most-wanted": ["images/azzaro-the-most-wanted.webp", "images/azzaro-the-most-wanted-2.webp"],
   "banner_lujo_lair": ["images/banner_lujo_lair.webp"],
   "bharara-king-parfum": ["images/bharara-king-parfum.webp", "images/bharara-king-parfum-2.webp", "images/bharara-king-parfum-3.webp"],
@@ -152,7 +152,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "hugo-boss-the-scent-h": ["images/hugo-boss-the-scent-h.webp", "images/hugo-boss-the-scent-h-2.webp", "images/hugo-boss-the-scent-h-3.webp"],
   "issey-miyake-issey-miyake-h": ["images/issey-miyake-issey-miyake-h.webp", "images/issey-miyake-issey-miyake-h-2.webp"],
   "jean-pascal-jean-pascal": ["images/jean-pascal-jean-pascal.webp", "images/jean-pascal-jean-pascal-2.webp", "images/jean-pascal-jean-pascal-3.webp"],
-  "jean-paul-gaultier-divine": ["images/jean-paul-gaultier-divine.webp", "images/jean-paul-gaultier-divine-2.webp", "images/jean-paul-gaultier-divine-3.webp"],
+  "jean-paul-gaultier-divine": ["images/jean-paul-gaultier-divine.webp", "images/jean-paul-gaultier-divine-2.webp"],
   "jean-paul-gaultier-la-belle": ["images/jean-paul-gaultier-la-belle.webp", "images/jean-paul-gaultier-la-belle-2.webp"],
   "jean-paul-gaultier-le-beau-parfum": ["images/jean-paul-gaultier-le-beau-parfum.webp"],
   "jean-paul-gaultier-le-male": ["images/jean-paul-gaultier-le-male.webp", "images/jean-paul-gaultier-le-male-lujo.webp"],
@@ -192,7 +192,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "lattafa-emeer": ["images/lattafa-emeer.webp", "images/lattafa-emeer-2.webp", "images/lattafa-emeer-mano.webp"],
   "lattafa-fakhar-black": ["images/lattafa-fakhar-black.webp", "images/lattafa-fakhar-black-2.webp"],
   "lattafa-fakhar-pride": ["images/lattafa-fakhar-pride.webp", "images/lattafa-fakhar-pride-2.webp"],
-  "lattafa-haya": ["images/lattafa-haya.webp", "images/lattafa-haya-2.webp", "images/lattafa-haya-3.webp"],
+  "lattafa-haya": ["images/lattafa-haya.webp", "images/lattafa-haya-2.webp"],
   "lattafa-her-confession": ["images/lattafa-her-confession.webp", "images/lattafa-her-confession-lujo.webp"],
   "lattafa-his-confession": ["images/lattafa-his-confession.webp", "images/lattafa-his-confession-2.webp"],
   "lattafa-honor-glory": ["images/lattafa-honor-glory.webp", "images/lattafa-honor-glory-2.webp", "images/lattafa-honor-glory-mano.webp"],
