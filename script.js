@@ -1,5 +1,26 @@
-// ============ CONFIGURACIÓN & PROMOCIONES ============
-const WHATSAPP = "570000000000"; // <-- Cambiar por el número de WhatsApp con indicativo 57
+// ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
+// 👉 CUANDO TENGAS TU NÚMERO REAL: cambia SOLO el valor de `numero` (ej. "573001234567", con indicativo 57, sin "+" ni espacios).
+const WHATSAPP_CONFIG = {
+  numero: "570000000000", // <-- Cambiar aquí por tu número real de WhatsApp con indicativo 57
+  nombreTienda: "L-air",
+  mensajeGeneral: "¡Hola L-air! 👋 Estoy viendo la tienda y me gustaría recibir asesoría."
+};
+const WHATSAPP = WHATSAPP_CONFIG.numero;
+
+function obtenerNumeroWhatsApp() {
+  return String(WHATSAPP_CONFIG.numero || WHATSAPP || "").replace(/\D/g, "");
+}
+
+function generarLinkWhatsApp(mensaje = WHATSAPP_CONFIG.mensajeGeneral) {
+  return `https://wa.me/${obtenerNumeroWhatsApp()}?text=${encodeURIComponent(mensaje)}`;
+}
+
+function inicializarLinksWhatsApp() {
+  document.querySelectorAll("[data-wa-msg]").forEach((el) => {
+    const msg = el.getAttribute("data-wa-msg") || WHATSAPP_CONFIG.mensajeGeneral;
+    el.setAttribute("href", generarLinkWhatsApp(msg));
+  });
+}
 
 // Precios al detal: Frasco 1.1 = precio proveedor + $25.000
 // Decants proporcionales: 30 ml -> $25.000, 50 ml -> $35.000, 100 ml -> $45.000 (base proveedor 20k)
@@ -373,12 +394,17 @@ function abrirModalPerfume(id, dirAnim = 0) {
               </div>
               <span class="modal-sub-presentacion" id="modalSubPresentacion">${presModal.sub}</span>
             </div>
-            <span class="modal-fijacion-tag" id="modalFijacionTag">${presModal.tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica"}</span>
+            <span class="modal-fijacion-tag" id="modalFijacionTag">${presModal.tipo === "decant" ? "Decant Puro · Vidrio" : "1.1 Sellado de Fábrica"}</span>
           </div>
 
-          <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
-            ${p.agotado ? "Agotado" : "Agregar al carrito"}
-          </button>
+          <div class="modal-acciones-compra">
+            <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
+              ${p.agotado ? "Agotado" : "Agregar al carrito"}
+            </button>
+            <a class="btn btn-claro modal-btn-wa" id="modalBtnWa" href="${generarLinkWhatsApp(`¡Hola ${WHATSAPP_CONFIG.nombreTienda}! 👋 Me interesa el perfume *${p.marca} ${p.nombre}* (${presModal.n} - ${cop(presModal.precio)}). ¿Me confirmas disponibilidad?`)}" target="_blank" rel="noopener">
+              Consultar o pedir por WhatsApp
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -514,7 +540,13 @@ document.addEventListener("click", (e) => {
     const subEl = $("#modalSubPresentacion");
     if (subEl) subEl.textContent = presActual.sub;
     const tagEl = $("#modalFijacionTag");
-    if (tagEl) tagEl.textContent = presActual.tipo === "decant" ? "+8H Sello Molecular" : "1.1 Sellado de Fábrica";
+    if (tagEl) tagEl.textContent = presActual.tipo === "decant" ? "Decant Puro · Vidrio" : "1.1 Sellado de Fábrica";
+    const waEl = $("#modalBtnWa");
+    if (waEl) {
+      waEl.href = generarLinkWhatsApp(
+        `¡Hola ${WHATSAPP_CONFIG.nombreTienda}! 👋 Me interesa el perfume *${p.marca} ${p.nombre}* (${presActual.n} - ${cop(presActual.precio)}). ¿Me confirmas disponibilidad?`
+      );
+    }
 
     // Reflejar en tarjeta de fondo (Optimizado: solo la tarjeta activa)
     const cardEl = document.querySelector(`.tarjeta[data-perfume="${perfumeModalActual}"]`);
@@ -913,7 +945,7 @@ function pintarCarrito() {
       msg += `📱 Teléfono de contacto:\n\n`;
       msg += `¿Me confirman disponibilidad para despacho inmediato y medios de pago (Nequi / Daviplata / Bancolombia / Contraentrega)?`;
 
-      btnPedir.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+      btnPedir.href = generarLinkWhatsApp(msg);
       btnPedir.hidden = false;
     } else {
       btnPedir.href = "#";
@@ -939,3 +971,4 @@ $("#formClub").addEventListener("submit", (e) => {
 
 pintar();
 pintarCarrito();
+inicializarLinksWhatsApp();
