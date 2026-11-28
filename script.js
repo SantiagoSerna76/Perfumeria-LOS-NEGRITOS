@@ -1,7 +1,7 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-// 👉 CUANDO TENGAS TU NÚMERO REAL: cambia SOLO el valor de `numero` (ej. "573001234567", con indicativo 57, sin "+" ni espacios).
+const ASSETS_VER = "20261128_v32";
 const WHATSAPP_CONFIG = {
-  numero: "570000000000", // <-- Cambiar aquí por tu número real de WhatsApp con indicativo 57
+  numero: "573122422393",
   nombreTienda: "L-air",
   mensajeGeneral: "¡Hola L-air! 👋 Estoy viendo la tienda y me gustaría recibir asesoría."
 };
@@ -175,7 +175,7 @@ function tarjeta(p) {
   return `<article class="tarjeta" data-perfume="${p.id}">
     <span class="badge-oferta">Oferta -${ref.pct}%</span>
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas de ${esc(p.marca + " " + p.nombre)}">
-      <img src="images/${p.slug}.webp" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
+      <img src="images/${p.slug}.webp?v=${ASSETS_VER}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
       ${frasco}
       <span class="foto-hint">✦ Ver notas</span>
     </div>
@@ -333,7 +333,10 @@ function abrirModalPerfume(id, dirAnim = 0) {
   const rawFotos = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
     `images/${p.slug}.webp`
   ];
-  const fotosModal = rawFotos.map(src => (src.startsWith("images/") || src.startsWith("http") || src.startsWith("/")) ? src : `images/${src}`);
+  const fotosModal = rawFotos.map(src => {
+    const base = (src.startsWith("images/") || src.startsWith("http") || src.startsWith("/")) ? src : `images/${src}`;
+    return base.startsWith("http") || base.includes("?") ? base : `${base}?v=${ASSETS_VER}`;
+  });
   fotoActivaModalIdx = 0;
 
   const animClase = dirAnim > 0 ? "deslizar-desde-der" : (dirAnim < 0 ? "deslizar-desde-izq" : "aparicion-suave");
