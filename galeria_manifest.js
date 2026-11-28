@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-25T15:08:21.298435
-// 320 products, 823 photos
+// Generated: 2026-11-28T13:40:05.774085
+// 323 products, 828 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -123,6 +123,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "dumont-paris-nitro-red-intensamente": ["images/dumont-paris-nitro-red-intensamente.webp"],
   "escada-escada": ["images/escada-escada.webp", "images/escada-escada-2.webp", "images/escada-escada-3.webp"],
   "ferrari-ferrari-black": ["images/ferrari-ferrari-black.webp", "images/ferrari-ferrari-black-2.webp"],
+  "fred-hayman-touch": ["images/fred-hayman-touch.webp"],
   "giardini-di-toscana-bianco-latte": ["images/giardini-di-toscana-bianco-latte.webp"],
   "gilles-cantuel-arsenal": ["images/gilles-cantuel-arsenal.webp"],
   "giorgio-armani-acqua-di-gio": ["images/giorgio-armani-acqua-di-gio.webp", "images/giorgio-armani-acqua-di-gio-2.webp", "images/giorgio-armani-acqua-di-gio-3.webp"],
@@ -150,6 +151,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "hugo-boss-the-scent": ["images/hugo-boss-the-scent.webp", "images/hugo-boss-the-scent-2.webp"],
   "hugo-boss-the-scent-d": ["images/hugo-boss-the-scent-d.webp", "images/hugo-boss-the-scent-d-2.webp", "images/hugo-boss-the-scent-d-3.webp"],
   "hugo-boss-the-scent-h": ["images/hugo-boss-the-scent-h.webp", "images/hugo-boss-the-scent-h-2.webp", "images/hugo-boss-the-scent-h-3.webp"],
+  "issey-miyake-issey-miyake-d": ["images/issey-miyake-issey-miyake-d.webp"],
   "issey-miyake-issey-miyake-h": ["images/issey-miyake-issey-miyake-h.webp", "images/issey-miyake-issey-miyake-h-2.webp"],
   "jean-pascal-jean-pascal": ["images/jean-pascal-jean-pascal.webp", "images/jean-pascal-jean-pascal-2.webp", "images/jean-pascal-jean-pascal-3.webp"],
   "jean-paul-gaultier-divine": ["images/jean-paul-gaultier-divine.webp", "images/jean-paul-gaultier-divine-2.webp", "images/jean-paul-gaultier-divine-3.webp"],
@@ -243,6 +245,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "moschino-toy-2": ["images/moschino-toy-2.webp", "images/moschino-toy-2-2.webp", "images/moschino-toy-2-3.webp"],
   "moschino-toy-boy": ["images/moschino-toy-boy.webp"],
   "moschino-toy-bubble-gum": ["images/moschino-toy-bubble-gum.webp", "images/moschino-toy-bubble-gum-2.webp", "images/moschino-toy-bubble-gum-3.webp"],
+  "moschino-toy-pearl": ["images/moschino-toy-pearl.webp", "images/moschino-toy-pearl-2.webp", "images/moschino-toy-pearl-3.webp"],
   "nautica-nautica-voyage": ["images/nautica-nautica-voyage.webp", "images/nautica-nautica-voyage-2.webp"],
   "nautica-voyage-n-83": ["images/nautica-voyage-n-83.webp", "images/nautica-voyage-n-83-2.webp"],
   "orientica-amber-noir": ["images/orientica-amber-noir.webp", "images/orientica-amber-noir-2.webp", "images/orientica-amber-noir-3.webp"],
