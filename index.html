@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261128_v33">
+  <link rel="stylesheet" href="styles.css?v=20261128_v34">
 </head>
 <body>
   <canvas id="nebulosa" aria-hidden="true"></canvas>
@@ -17,7 +17,12 @@
   <p class="aviso">Frascos 1.1 de Lujo Sellados de Fábrica & Decants Puros en Vidrio · Envíos asegurados a toda Colombia</p>
 
   <header class="cabecera">
-    <nav class="menu" aria-label="Principal">
+    <button class="hamburguesa" id="btnHamburguesa" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="logo" href="#inicio"><img src="logo.png" alt="L-air Logo" class="logo-img"> L-air</a>
+    <button class="carrito-btn" id="abrirCarrito" aria-label="Abrir carrito">Carrito <span id="contador">0</span></button>
+    <nav class="menu" id="menuNav" aria-label="Principal">
       <div class="menu-item">
         <a href="#hombre" aria-haspopup="true">Hombre</a>
         <div class="desplegable">
@@ -41,8 +46,6 @@
       <a href="#dudas-faq">Dudas Frecuentes</a>
       <a href="#decants">Precios</a>
     </nav>
-    <a class="logo" href="#inicio"><img src="logo.png" alt="L-air Logo" class="logo-img"> L-air</a>
-    <button class="carrito-btn" id="abrirCarrito" aria-label="Abrir carrito">Carrito <span id="contador">0</span></button>
   </header>
 
   <main id="inicio">
@@ -414,8 +417,8 @@
   </div>
 
   <script src="fondo.js?v=lujo6"></script>
-  <script src="productos.js?v=20261128_v33"></script>
-  <script src="galeria_manifest.js?v=20261128_v33"></script>
-  <script src="script.js?v=20261128_v33"></script>
+  <script src="productos.js?v=20261128_v34"></script>
+  <script src="galeria_manifest.js?v=20261128_v34"></script>
+  <script src="script.js?v=20261128_v34"></script>
 </body>
 </html>

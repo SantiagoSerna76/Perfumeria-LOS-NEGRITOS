@@ -1,11 +1,33 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261128_v33";
+const ASSETS_VER = "20261128_v34";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
   mensajeGeneral: "¡Hola L-air! 👋 Estoy viendo la tienda y me gustaría recibir asesoría."
 };
 const WHATSAPP = WHATSAPP_CONFIG.numero;
+
+// ============ MENÚ HAMBURGUESA MOBILE ============
+(function() {
+  document.addEventListener("DOMContentLoaded", function() {
+    const btn = document.getElementById("btnHamburguesa");
+    const menu = document.getElementById("menuNav");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", function() {
+      const abierto = menu.classList.toggle("abierto");
+      btn.classList.toggle("activa", abierto);
+      btn.setAttribute("aria-expanded", abierto);
+    });
+    // Cerrar menú al hacer clic en un link
+    menu.querySelectorAll("a").forEach(function(a) {
+      a.addEventListener("click", function() {
+        menu.classList.remove("abierto");
+        btn.classList.remove("activa");
+        btn.setAttribute("aria-expanded", "false");
+      });
+    });
+  });
+})();
 
 function obtenerNumeroWhatsApp() {
   return String(WHATSAPP_CONFIG.numero || WHATSAPP || "").replace(/\D/g, "");

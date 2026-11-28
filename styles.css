@@ -31,8 +31,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 
 /* Aviso y cabecera */
 .aviso { background: linear-gradient(90deg, var(--vino), var(--esmeralda), var(--vino)); color: var(--oro-claro); text-align: center; font-size: .85rem; letter-spacing: .05em; padding: .5rem 1rem; border-bottom: 1px solid var(--linea); }
-.cabecera { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: .8rem clamp(1rem, 4vw, 3rem); background: rgba(11, 8, 16, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
-.logo { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 2rem; text-decoration: none; justify-self: center; display: inline-flex; align-items: center; }
+.cabecera { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: .6rem clamp(1rem, 4vw, 3rem); background: rgba(11, 8, 16, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
+.logo { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 2rem; text-decoration: none; display: inline-flex; align-items: center; }
 .logo-img { height: 40px; width: auto; object-fit: contain; vertical-align: middle; margin-right: 8px; filter: drop-shadow(0 2px 6px rgba(212, 175, 55, 0.45)); }
 .menu { display: flex; align-items: center; gap: clamp(0.6rem, 1.2vw, 1.2rem); }
 .menu a { text-decoration: none; font-size: .88rem; white-space: nowrap; transition: color 0.2s ease; }
@@ -41,6 +41,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .carrito-btn { justify-self: end; background: none; color: var(--marfil); border: 1px solid var(--oro); border-radius: 999px; padding: .4rem 1rem; }
 .carrito-btn:hover { background: rgba(212, 175, 106, .15); }
 .carrito-btn span { display: inline-block; min-width: 1.5em; margin-left: .3rem; background: var(--oro); color: var(--noche); border-radius: 999px; text-align: center; font-size: .8rem; font-weight: 700; }
+
+/* Hamburguesa (oculta en desktop) */
+.hamburguesa { display: none; background: none; border: 1px solid var(--linea); border-radius: 6px; padding: .45rem .5rem; cursor: pointer; flex-direction: column; gap: 4px; align-items: center; justify-content: center; width: 38px; height: 34px; transition: border-color 0.2s; }
+.hamburguesa span { display: block; width: 20px; height: 2px; background: var(--oro-claro); border-radius: 2px; transition: all 0.3s ease; }
+.hamburguesa:hover { border-color: var(--oro); }
+.hamburguesa.activa span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.hamburguesa.activa span:nth-child(2) { opacity: 0; }
+.hamburguesa.activa span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 /* Botones */
 .btn { display: inline-block; border: 0; text-decoration: none; text-align: center; background: linear-gradient(120deg, var(--oro-claro), var(--oro), var(--oro-osc)); color: var(--noche); padding: .8rem 1.6rem; border-radius: 2px; font-weight: 700; }
@@ -268,14 +276,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   .carrusel-pista {
     padding-bottom: 0.8rem;
     scrollbar-width: none;
-    gap: 1rem;
+    gap: 0.8rem;
   }
   .carrusel-pista::-webkit-scrollbar {
     display: none;
   }
   .carrusel-pista .tarjeta {
-    flex: 0 0 76vw;
-    max-width: 255px;
+    flex: 0 0 52vw;
+    max-width: 200px;
   }
 }
 
@@ -798,10 +806,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 }
 
 @media (max-width: 760px) {
-  .cabecera { grid-template-columns: 1fr auto; }
-  .logo { justify-self: start; }
   .hero { grid-template-columns: 1fr; }
-  .hero-logo-showcase { order: -1; width: 240px; }
+  .hero-logo-showcase { order: -1; width: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -809,17 +815,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 .menu-item { position: relative; display: inline-flex; align-items: center; padding: .6rem 0; line-height: 1.2; }
 .menu-item > a { display: inline-flex; align-items: center; line-height: 1.2; }
 .menu-item > a::after { content: " ▾"; font-size: .7rem; color: var(--oro); }
-.desplegable { display: none; position: absolute; top: 100%; left: -1rem; min-width: 220px; padding: .8rem; background: var(--noche); border: 1px solid var(--oro); box-shadow: 0 20px 50px rgba(0, 0, 0, .8), inset 0 0 0 4px var(--noche), inset 0 0 0 5px var(--linea); }
+.desplegable { display: none; position: absolute; top: 100%; left: -1rem; min-width: 220px; padding: .8rem; background: var(--noche); border: 1px solid var(--oro); box-shadow: 0 20px 50px rgba(0, 0, 0, .8), inset 0 0 0 4px var(--noche), inset 0 0 0 5px var(--linea); z-index: 50; }
 .menu-item:hover .desplegable, .menu-item:focus-within .desplegable { display: grid; gap: .1rem; }
 .desplegable a { padding: .55rem .8rem; text-decoration: none; font-size: .95rem; }
 .desplegable a:hover, .desplegable a:focus-visible { background: rgba(212, 175, 106, .15); color: var(--oro-claro); }
 .chips { margin-bottom: 2rem; }
 .buscador { padding-bottom: 0; }
-@media (max-width: 760px) {
-  .cabecera { grid-template-columns: 1fr auto; row-gap: .4rem; }
-  .menu { display: flex; align-items: center; grid-column: 1 / -1; order: 3; gap: 1.2rem; flex-wrap: wrap; }
-  .desplegable { position: static; }
-}
 
 /* ===== Fondo y Lienzo: Nebulosa de Humo y Estrellas ===== */
 html { background: #050507 !important; }
@@ -1648,3 +1649,267 @@ body::before, body::after { display: none !important; }
   }
 }
 
+
+/* ===================================================================
+   MOBILE OVERHAUL — Responsive completo para celulares (≤ 768px)
+   =================================================================== */
+@media (max-width: 768px) {
+
+  /* --- Cabecera: hamburguesa + logo + carrito --- */
+  .hamburguesa { display: flex; }
+  .cabecera {
+    flex-wrap: wrap;
+    padding: .5rem .8rem;
+    gap: 0;
+  }
+  .logo {
+    font-size: 1.45rem;
+    order: 0;
+    margin-left: .4rem;
+  }
+  .logo-img { height: 30px; }
+  .carrito-btn {
+    order: 1;
+    margin-left: auto;
+    padding: .3rem .7rem;
+    font-size: .82rem;
+  }
+
+  /* Menú colapsable */
+  .menu {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    order: 10;
+    gap: 0;
+    padding: .5rem 0 .3rem;
+    border-top: 1px solid var(--linea);
+    margin-top: .5rem;
+  }
+  .menu.abierto {
+    display: flex;
+  }
+  .menu > a,
+  .menu-item {
+    padding: .7rem .6rem;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.1);
+    width: 100%;
+  }
+  .menu > a {
+    display: block;
+    font-size: .92rem;
+  }
+  .menu-item {
+    display: block;
+  }
+  .menu-item > a {
+    display: block;
+    width: 100%;
+    font-size: .92rem;
+  }
+  .desplegable {
+    position: static;
+    min-width: auto;
+    padding: .3rem 0 .3rem 1rem;
+    border: none;
+    box-shadow: none;
+    background: rgba(23, 19, 13, 0.6);
+    border-radius: 4px;
+    margin-top: .3rem;
+  }
+  .menu-item:hover .desplegable,
+  .menu-item:focus-within .desplegable,
+  .desplegable {
+    display: grid;
+    gap: 0;
+  }
+  .desplegable a {
+    padding: .5rem .7rem;
+    font-size: .85rem;
+  }
+
+  /* --- Aviso superior --- */
+  .aviso {
+    font-size: .72rem;
+    padding: .35rem .6rem;
+    line-height: 1.3;
+  }
+
+  /* --- Hero: compacto y legible --- */
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 1.5rem 1rem 1.8rem;
+    gap: 1rem;
+    text-align: center;
+  }
+  .hero-logo-showcase {
+    order: -1;
+    width: 140px;
+    margin: 0 auto;
+  }
+  .hero-logo-grande {
+    width: min(60vw, 120px);
+  }
+  .hero h1 {
+    font-size: 1.85rem;
+    line-height: 1.1;
+  }
+  .hero p {
+    font-size: .88rem;
+    margin: .8rem auto 1.1rem;
+    max-width: 90vw;
+  }
+  .hero-acciones {
+    justify-content: center;
+    gap: .5rem;
+  }
+  .hero-acciones .btn {
+    padding: .6rem 1.1rem;
+    font-size: .84rem;
+  }
+
+  /* --- Cinta de marcas --- */
+  .cinta { padding: .6rem 0; }
+  .cinta-pista span { font-size: 1rem; padding: 0 1rem; }
+
+  /* --- Secciones generales --- */
+  .seccion { padding: 1.5rem .8rem; }
+  .titulo { font-size: 1.3rem; gap: .6rem; margin-bottom: 1rem; }
+
+  /* --- Fila de categoría --- */
+  .fila-categoria { margin-bottom: 2rem; }
+  .fila-cabecera { margin-bottom: .7rem; padding-bottom: .4rem; }
+  .fila-cabecera h3 { font-size: 1.15rem; }
+  .subtitulo-fila { font-size: .75rem; }
+
+  /* --- Tarjetas de producto --- */
+  .tarjeta {
+    padding: .7rem .7rem .9rem;
+    gap: .3rem;
+  }
+  .tarjeta .foto {
+    aspect-ratio: 1 / 1;
+    padding: .7rem;
+    border-radius: 10px;
+  }
+  .tarjeta .foto img {
+    max-width: 90%;
+    max-height: 90%;
+  }
+  .marca { font-size: .72rem; margin-top: .25rem; }
+  .tarjeta h3 { font-size: 1rem; min-height: 2em; }
+  .precio { font-size: 1.15rem; }
+  .sub-presentacion { font-size: .65rem; }
+  .tarjeta .btn {
+    padding: .55rem .7rem;
+    font-size: .78rem;
+    letter-spacing: .04em;
+  }
+
+  /* --- Selector de tallas más compacto --- */
+  .talla { padding: .3rem .05rem; font-size: .7rem; }
+  .rotulo-pres { font-size: .55rem; }
+
+  /* --- Búsqueda --- */
+  .buscar { width: 100%; font-size: .88rem; }
+  .chips { gap: .4rem; margin-bottom: 1.2rem; }
+  .chip { padding: .35rem .8rem; font-size: .78rem; }
+
+  /* --- Sección decants / precios --- */
+  .decants { padding: 1.5rem .8rem; }
+  .tamanos { grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+  .tamanos li { padding: 1rem .6rem; }
+  .tamanos strong { font-size: 1.6rem; }
+  .tamanos li span { font-size: .78rem; }
+
+  /* --- Banner molecular / calidad --- */
+  .banner-molecular { padding: 1.5rem .8rem; }
+  .molecular-caja { padding: 1.3rem 1rem; }
+  .molecular-caja h2 { font-size: 1.4rem; }
+  .molecular-caja p { font-size: .88rem; }
+  .molecular-puntos { grid-template-columns: 1fr; gap: .8rem; }
+
+  /* --- Guía de decants / beneficios --- */
+  .decants-beneficios-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .beneficio-card { padding: 1.2rem 1rem; }
+  .beneficio-card h3 { font-size: 1.05rem; }
+  .beneficio-card p { font-size: .85rem; }
+
+  /* --- FAQ --- */
+  .faq-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .faq-item { padding: 1.1rem 1rem; }
+  .faq-item h3 { font-size: 1rem; }
+  .faq-item p { font-size: .85rem; }
+  .faq-cta-wa { padding: 1rem .8rem; }
+
+  /* --- Club / newsletter --- */
+  .club { padding: 1.5rem .8rem; }
+  .club input { min-width: auto; width: 100%; }
+
+  /* --- Modal --- */
+  .modal-caja {
+    width: 96vw;
+    max-height: 92vh;
+    padding: .8rem .7rem 1.2rem;
+  }
+  .modal-rejilla {
+    grid-template-columns: 1fr;
+    gap: .8rem;
+  }
+  .modal-foto-caja {
+    width: 140px;
+    height: 155px;
+    margin: 0 auto;
+  }
+  .modal-cab-info {
+    padding-right: 80px;
+    text-align: left;
+  }
+  .modal-marca { font-size: .68rem; }
+  .modal-nombre { font-size: 1.25rem; }
+  .modal-seccion-acordes { padding: .5rem .65rem; }
+  .modal-seccion-compra { padding: .6rem .7rem; }
+  .modal-tallas-selector { gap: .3rem; }
+  .modal-talla { padding: .35rem .15rem; font-size: .74rem; }
+  .modal-precio-valor { font-size: 1.45rem; }
+  .modal-btn-carrito { padding: .6rem .8rem; font-size: .82rem; }
+  .modal-btn-wa { padding: .5rem .8rem; font-size: .78rem; }
+  .modal-controles-top { top: .5rem; right: .5rem; }
+
+  /* --- Pie --- */
+  .pie {
+    flex-direction: column;
+    text-align: center;
+    gap: .5rem;
+    padding: 1rem .8rem;
+    font-size: .8rem;
+  }
+
+  /* --- Carrito panel --- */
+  .panel {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  /* --- WhatsApp flotante --- */
+  .wa-flotante {
+    right: 12px;
+    bottom: 12px;
+    padding: .55rem;
+    font-size: .78rem;
+  }
+  .wa-flotante span { display: none; }
+}
+
+/* Extra pequeño (< 380px) — iPhone SE, etc. */
+@media (max-width: 380px) {
+  .hero h1 { font-size: 1.55rem; }
+  .hero p { font-size: .82rem; }
+  .hero-logo-showcase { width: 110px; }
+  .carrusel-pista .tarjeta { flex: 0 0 60vw; max-width: 185px; }
+  .logo { font-size: 1.25rem; }
+  .logo-img { height: 26px; }
+  .titulo { font-size: 1.15rem; }
+  .tarjeta h3 { font-size: .9rem; }
+  .modal-foto-caja { width: 120px; height: 135px; }
+}
