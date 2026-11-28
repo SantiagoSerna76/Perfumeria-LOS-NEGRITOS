@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-28T17:15:52.100057
-// 323 products, 828 photos
+// Generated: 2026-11-28T18:04:47.138469
+// 325 products, 837 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -124,7 +124,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "escada-escada": ["images/escada-escada.webp", "images/escada-escada-2.webp", "images/escada-escada-3.webp"],
   "ferrari-ferrari-black": ["images/ferrari-ferrari-black.webp", "images/ferrari-ferrari-black-2.webp"],
   "fred-hayman-touch": ["images/fred-hayman-touch.webp"],
-  "giardini-di-toscana-bianco-latte": ["images/giardini-di-toscana-bianco-latte.webp"],
+  "giardini-di-toscana-bianco-latte": ["images/giardini-di-toscana-bianco-latte.webp", "images/giardini-di-toscana-bianco-latte-2.webp", "images/giardini-di-toscana-bianco-latte-3.webp"],
   "gilles-cantuel-arsenal": ["images/gilles-cantuel-arsenal.webp"],
   "giorgio-armani-acqua-di-gio": ["images/giorgio-armani-acqua-di-gio.webp", "images/giorgio-armani-acqua-di-gio-2.webp", "images/giorgio-armani-acqua-di-gio-3.webp"],
   "giorgio-armani-acqua-di-gio-profondo": ["images/giorgio-armani-acqua-di-gio-profondo.webp", "images/giorgio-armani-acqua-di-gio-profondo-2.webp"],
@@ -151,6 +151,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "hugo-boss-the-scent": ["images/hugo-boss-the-scent.webp", "images/hugo-boss-the-scent-2.webp"],
   "hugo-boss-the-scent-d": ["images/hugo-boss-the-scent-d.webp", "images/hugo-boss-the-scent-d-2.webp", "images/hugo-boss-the-scent-d-3.webp"],
   "hugo-boss-the-scent-h": ["images/hugo-boss-the-scent-h.webp", "images/hugo-boss-the-scent-h-2.webp", "images/hugo-boss-the-scent-h-3.webp"],
+  "initio-oud-for-happiness": ["images/initio-oud-for-happiness.webp", "images/initio-oud-for-happiness-2.webp"],
   "issey-miyake-issey-miyake-d": ["images/issey-miyake-issey-miyake-d.webp"],
   "issey-miyake-issey-miyake-h": ["images/issey-miyake-issey-miyake-h.webp", "images/issey-miyake-issey-miyake-h-2.webp"],
   "jean-pascal-jean-pascal": ["images/jean-pascal-jean-pascal.webp", "images/jean-pascal-jean-pascal-2.webp", "images/jean-pascal-jean-pascal-3.webp"],
@@ -226,7 +227,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "lattafa-yara-elixir": ["images/lattafa-yara-elixir.webp", "images/lattafa-yara-elixir-2.webp", "images/lattafa-yara-elixir-3.webp"],
   "lattafa-yara-moi": ["images/lattafa-yara-moi.webp", "images/lattafa-yara-moi-2.webp", "images/lattafa-yara-moi-3.webp"],
   "lattafa-yara-tous": ["images/lattafa-yara-tous.webp", "images/lattafa-yara-tous-2.webp", "images/lattafa-yara-tous-3.webp"],
-  "le-labo-bergamote-22": ["images/le-labo-bergamote-22.webp"],
+  "le-labo-bergamote-22": ["images/le-labo-bergamote-22.webp", "images/le-labo-bergamote-22-2.webp", "images/le-labo-bergamote-22-3.webp"],
   "le-labo-santal-33": ["images/le-labo-santal-33.webp", "images/le-labo-santal-33-2.webp", "images/le-labo-santal-33-3.webp"],
   "loewe-solo-loewe": ["images/loewe-solo-loewe.webp"],
   "lorenzo-pazzaglia-summer-hammer": ["images/lorenzo-pazzaglia-summer-hammer.webp", "images/lorenzo-pazzaglia-summer-hammer-2.webp", "images/lorenzo-pazzaglia-summer-hammer-3.webp"],
@@ -277,6 +278,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "paco-rabanne-pure-xs-h": ["images/paco-rabanne-pure-xs-h.webp"],
   "paco-rabanne-victory-absolu": ["images/paco-rabanne-victory-absolu.webp", "images/paco-rabanne-victory-absolu-2.webp"],
   "paco-rabanne-victory-elixir": ["images/paco-rabanne-victory-elixir.webp", "images/paco-rabanne-victory-elixir-2.webp", "images/paco-rabanne-victory-elixir-3.webp"],
+  "parfums-de-marly-delina-royal-essence": ["images/parfums-de-marly-delina-royal-essence.webp", "images/parfums-de-marly-delina-royal-essence-2.webp", "images/parfums-de-marly-delina-royal-essence-3.webp"],
   "parfums-de-marly-kalan": ["images/parfums-de-marly-kalan.webp"],
   "parfums-de-marly-layton": ["images/parfums-de-marly-layton.webp", "images/parfums-de-marly-layton-2.webp", "images/parfums-de-marly-layton-3.webp"],
   "parfums-de-marly-pegasus": ["images/parfums-de-marly-pegasus.webp", "images/parfums-de-marly-pegasus-2.webp", "images/parfums-de-marly-pegasus-3.webp"],
