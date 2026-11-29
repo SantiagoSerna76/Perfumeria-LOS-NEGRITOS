@@ -1,6 +1,6 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-29T10:51:44.272606
-// 325 products, 837 photos
+// Generated: 2026-11-29T13:01:16.879827
+// 325 products, 838 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "afnan-9am-dive": ["images/afnan-9am-dive.webp", "images/afnan-9am-dive-2.webp", "images/afnan-9am-dive-mano.webp"],
@@ -88,7 +88,7 @@ window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {
   "carolina-herrera-la-bomba": ["images/carolina-herrera-la-bomba.webp", "images/carolina-herrera-la-bomba-2.webp", "images/carolina-herrera-la-bomba-3.webp"],
   "carolina-herrera-very-good-girl": ["images/carolina-herrera-very-good-girl.webp", "images/carolina-herrera-very-good-girl-2.webp", "images/carolina-herrera-very-good-girl-3.webp"],
   "cartier-declaration": ["images/cartier-declaration.webp", "images/cartier-declaration-2.webp", "images/cartier-declaration-3.webp"],
-  "cartier-eau-de-cartier": ["images/cartier-eau-de-cartier.webp"],
+  "cartier-eau-de-cartier": ["images/cartier-eau-de-cartier.webp", "images/cartier-eau-de-cartier-2.webp"],
   "chanel-allure-homme-sport": ["images/chanel-allure-homme-sport.webp", "images/chanel-allure-homme-sport-2.webp", "images/chanel-allure-homme-sport-3.webp"],
   "chanel-bleu-de-chanel": ["images/chanel-bleu-de-chanel.webp", "images/chanel-bleu-de-chanel-2.webp"],
   "chanel-chance": ["images/chanel-chance.webp", "images/chanel-chance-2.webp", "images/chanel-chance-3.webp"],
