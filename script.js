@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261128_v34";
+const ASSETS_VER = "20261129_v35";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -367,11 +367,15 @@ function abrirModalPerfume(id, dirAnim = 0) {
     <div class="modal-rejilla ${animClase}">
       <div class="modal-col-visual">
         <div class="modal-galeria-wrap">
-          <div class="modal-foto-caja ${fotosModal.length > 1 ? "con-galeria" : ""}" id="modalFotoCaja">
-            <img id="modalFotoImg" src="${fotosModal[0]}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
-            ${frasco}
+          <div class="modal-foto-stage">
             ${fotosModal.length > 1 ? `
               <button class="modal-foto-flecha modal-foto-flecha-prev" id="modalFotoPrev" aria-label="Foto anterior" title="Foto anterior">‹</button>
+            ` : ""}
+            <div class="modal-foto-caja ${fotosModal.length > 1 ? "con-galeria" : ""}" id="modalFotoCaja">
+              <img id="modalFotoImg" src="${fotosModal[0]}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
+              ${frasco}
+            </div>
+            ${fotosModal.length > 1 ? `
               <button class="modal-foto-flecha modal-foto-flecha-next" id="modalFotoNext" aria-label="Siguiente foto" title="Siguiente foto">›</button>
             ` : ""}
           </div>
@@ -993,6 +997,28 @@ $("#formClub").addEventListener("submit", (e) => {
   $("#msgClub").textContent = "Listo, te avisaremos de las novedades y lanzamientos exclusivos.";
   e.target.reset();
 });
+
+// Swipe táctil en galería de fotos del modal
+let touchModalX = 0, touchModalY = 0;
+document.addEventListener("touchstart", (e) => {
+  const caja = e.target.closest("#modalFotoCaja");
+  if (caja && e.touches && e.touches.length) {
+    touchModalX = e.touches[0].clientX;
+    touchModalY = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+document.addEventListener("touchend", (e) => {
+  const caja = e.target.closest("#modalFotoCaja");
+  if (caja && e.changedTouches && e.changedTouches.length) {
+    const dx = e.changedTouches[0].clientX - touchModalX;
+    const dy = e.changedTouches[0].clientY - touchModalY;
+    if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) cambiarFotoModal(fotoActivaModalIdx + 1);
+      else cambiarFotoModal(fotoActivaModalIdx - 1);
+    }
+  }
+}, { passive: true });
 
 pintar();
 pintarCarrito();

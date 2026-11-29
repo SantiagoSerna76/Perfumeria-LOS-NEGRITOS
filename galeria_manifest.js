@@ -1,5 +1,5 @@
 // Auto-generated gallery manifest
-// Generated: 2026-11-28T18:04:47.138469
+// Generated: 2026-11-29T10:51:44.272606
 // 325 products, 837 photos
 
 window.GALERIA_FOTOS = window.GALERIA_MANIFEST = {

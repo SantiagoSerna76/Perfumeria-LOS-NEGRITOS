@@ -1152,16 +1152,24 @@ body::before, body::after { display: none !important; }
   align-items: center;
   gap: 0.65rem;
 }
+.modal-foto-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+}
 .modal-foto-caja {
   width: 100%;
-  max-width: 220px;
-  height: 235px;
+  max-width: 240px;
+  height: 250px;
   border-radius: 18px;
   border: 1px solid rgba(212, 175, 106, 0.35);
   background: radial-gradient(ellipse at 50% 38%, rgba(212, 175, 106, 0.18) 0%, rgba(24, 17, 24, 0.75) 60%, rgba(12, 9, 13, 0.98) 100%);
   display: grid;
   place-items: center;
-  padding: 1.1rem 1rem 0.8rem;
+  padding: 0.8rem;
   overflow: hidden;
   position: relative;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -1174,11 +1182,10 @@ body::before, body::after { display: none !important; }
   transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .modal-foto-flecha {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+  position: static;
+  transform: none;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: rgba(18, 14, 20, 0.85);
   border: 1px solid rgba(212, 175, 106, 0.45);
@@ -1186,20 +1193,23 @@ body::before, body::after { display: none !important; }
   display: grid;
   place-items: center;
   cursor: pointer;
-  font-size: 1.1rem;
+  font-size: 1.35rem;
   line-height: 1;
   transition: all 0.25s ease;
   z-index: 4;
+  flex-shrink: 0;
+  user-select: none;
 }
 .modal-foto-flecha:hover {
   background: var(--oro);
   color: var(--noche);
   border-color: var(--oro-claro);
-  transform: translateY(-50%) scale(1.15);
+  transform: scale(1.1);
   box-shadow: 0 0 15px rgba(212, 175, 106, 0.5);
 }
-.modal-foto-flecha-prev { left: 8px; }
-.modal-foto-flecha-next { right: 8px; }
+.modal-foto-flecha:active {
+  transform: scale(0.92);
+}
 
 .modal-foto-caja.con-galeria img {
   cursor: pointer;
@@ -1856,10 +1866,19 @@ body::before, body::after { display: none !important; }
     grid-template-columns: 1fr;
     gap: .8rem;
   }
+  .modal-foto-stage {
+    gap: 0.5rem;
+  }
   .modal-foto-caja {
-    width: 140px;
-    height: 155px;
-    margin: 0 auto;
+    width: min(220px, 64vw);
+    height: 235px;
+    margin: 0;
+    padding: 0.7rem;
+  }
+  .modal-foto-flecha {
+    width: 32px;
+    height: 32px;
+    font-size: 1.25rem;
   }
   .modal-cab-info {
     padding-right: 80px;
@@ -1911,5 +1930,5 @@ body::before, body::after { display: none !important; }
   .logo-img { height: 26px; }
   .titulo { font-size: 1.15rem; }
   .tarjeta h3 { font-size: .9rem; }
-  .modal-foto-caja { width: 120px; height: 135px; }
+  .modal-foto-caja { width: 185px; height: 200px; }
 }
