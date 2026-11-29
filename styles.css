@@ -124,8 +124,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 /* ===== Filas y Carruseles Horizontales de Perfumes ===== */
 .fila-categoria {
   margin-bottom: 3.4rem;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 460px;
 }
 .fila-cabecera {
   display: flex;
@@ -1174,12 +1172,24 @@ body::before, body::after { display: none !important; }
   position: relative;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-.modal-foto-caja img {
-  width: 100%;
-  height: 100%;
+.modal-foto-caja .modal-foto-slide {
+  position: absolute;
+  inset: 0.7rem;
+  width: calc(100% - 1.4rem);
+  height: calc(100% - 1.4rem);
   object-fit: contain;
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85));
-  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.modal-foto-caja .modal-foto-slide.activa {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  z-index: 2;
 }
 .modal-foto-flecha {
   position: static;
@@ -1238,12 +1248,6 @@ body::before, body::after { display: none !important; }
   border-radius: 999px;
   background: linear-gradient(135deg, var(--oro-claro), var(--oro));
   box-shadow: 0 0 10px rgba(212, 175, 106, 0.45);
-}
-.modal-foto-caja img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85));
 }
 .modal-foto-caja img + svg {
   display: none;
@@ -1866,19 +1870,25 @@ body::before, body::after { display: none !important; }
     grid-template-columns: 1fr;
     gap: .8rem;
   }
+  /* En móvil: foto ocupa todo el ancho, flechas se muestran debajo en una fila */
   .modal-foto-stage {
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 0.8rem;
   }
   .modal-foto-caja {
-    width: min(220px, 64vw);
-    height: 235px;
+    width: min(260px, 80vw);
+    height: 260px;
     margin: 0;
     padding: 0.7rem;
+    order: 0;
+    flex: 0 0 auto;
   }
   .modal-foto-flecha {
-    width: 32px;
-    height: 32px;
-    font-size: 1.25rem;
+    width: 36px;
+    height: 36px;
+    font-size: 1.3rem;
+    order: 1; /* se van debajo de la foto al hacer wrap */
   }
   .modal-cab-info {
     padding-right: 80px;
@@ -1930,5 +1940,5 @@ body::before, body::after { display: none !important; }
   .logo-img { height: 26px; }
   .titulo { font-size: 1.15rem; }
   .tarjeta h3 { font-size: .9rem; }
-  .modal-foto-caja { width: 185px; height: 200px; }
+  .modal-foto-caja { width: min(230px, 80vw); height: 230px; }
 }

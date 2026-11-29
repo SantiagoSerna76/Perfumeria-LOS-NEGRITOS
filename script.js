@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261129_v35";
+const ASSETS_VER = "20261129_v37";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -155,7 +155,7 @@ function calcularPrecioRef(p, precioActual, tipo, idxTalla = 0) {
 }
 
 // ============ TARJETA DE PRODUCTO ============
-function tarjeta(p) {
+function tarjeta(p, idxEnFila = 0) {
   const t = elegida[p.id] ?? 0;
   const presActual = p.pres[t];
   const tieneDecants = p.pres.length > 1;
@@ -194,10 +194,13 @@ function tarjeta(p) {
   const subTexto = presActual.sub || presActual.n;
   const ref = calcularPrecioRef(p, presActual.precio, presActual.tipo, t);
 
+  const loadAttr = idxEnFila < 8 ? 'loading="eager"' : 'loading="lazy"';
+  const prioAttr = idxEnFila < 3 ? ' fetchpriority="high"' : "";
+
   return `<article class="tarjeta" data-perfume="${p.id}">
     <span class="badge-oferta">Oferta -${ref.pct}%</span>
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas de ${esc(p.marca + " " + p.nombre)}">
-      <img src="images/${p.slug}.webp?v=${ASSETS_VER}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
+      <img src="images/${p.slug}.webp?v=${ASSETS_VER}" alt="${esc(p.marca + " " + p.nombre)}" ${loadAttr}${prioAttr} decoding="auto" onerror="this.remove()">
       ${frasco}
       <span class="foto-hint">✦ Ver notas</span>
     </div>
@@ -372,7 +375,9 @@ function abrirModalPerfume(id, dirAnim = 0) {
               <button class="modal-foto-flecha modal-foto-flecha-prev" id="modalFotoPrev" aria-label="Foto anterior" title="Foto anterior">‹</button>
             ` : ""}
             <div class="modal-foto-caja ${fotosModal.length > 1 ? "con-galeria" : ""}" id="modalFotoCaja">
-              <img id="modalFotoImg" src="${fotosModal[0]}" alt="${esc(p.marca + " " + p.nombre)}" loading="lazy" decoding="async" onerror="this.remove()">
+              ${fotosModal.map((src, i) => `
+                <img class="modal-foto-slide ${i === 0 ? "activa" : ""}" data-slide="${i}" src="${src}" alt="${esc(p.marca + " " + p.nombre)} ${i + 1}" loading="eager" decoding="sync" onerror="this.remove()">
+              `).join("")}
               ${frasco}
             </div>
             ${fotosModal.length > 1 ? `
@@ -473,29 +478,15 @@ function cerrarModalPerfume() {
 
 
 function cambiarFotoModal(idx) {
-  const p = productos[perfumeModalActual];
-  if (!p) return;
-  const rawFotos = (typeof GALERIA_FOTOS !== "undefined" && GALERIA_FOTOS[p.slug]) ? GALERIA_FOTOS[p.slug] : [
-    `images/${p.slug}.webp`
-  ];
-  const fotos = rawFotos.map(src => (src.startsWith("images/") || src.startsWith("http") || src.startsWith("/")) ? src : `images/${src}`);
-  if (!fotos || fotos.length <= 1) return;
-  const total = fotos.length;
+  const slides = document.querySelectorAll("#modalFotoCaja .modal-foto-slide");
+  if (!slides || slides.length <= 1) return;
+  const total = slides.length;
   fotoActivaModalIdx = (idx + total) % total;
 
-  const imgEl = $("#modalFotoImg");
-  const dots = document.querySelectorAll(".modal-dot");
-
-  if (imgEl) {
-    imgEl.style.opacity = "0.15";
-    imgEl.style.transform = "scale(0.96)";
-    setTimeout(() => {
-      imgEl.src = fotos[fotoActivaModalIdx];
-      imgEl.style.opacity = "1";
-      imgEl.style.transform = "scale(1)";
-    }, 120);
-  }
-  dots.forEach((d, i) => {
+  slides.forEach((s, i) => {
+    s.classList.toggle("activa", i === fotoActivaModalIdx);
+  });
+  document.querySelectorAll(".modal-dot").forEach((d, i) => {
     d.classList.toggle("activa", i === fotoActivaModalIdx);
   });
 }
@@ -653,7 +644,7 @@ document.addEventListener("click", (e) => {
     cambiarFotoModal(fotoActivaModalIdx - 1);
     return;
   }
-  if (e.target.closest("#modalFotoNext") || e.target.closest("#modalFotoImg")) {
+  if (e.target.closest("#modalFotoNext") || e.target.closest(".modal-foto-slide")) {
     cambiarFotoModal(fotoActivaModalIdx + 1);
     return;
   }
@@ -1020,6 +1011,35 @@ document.addEventListener("touchend", (e) => {
   }
 }, { passive: true });
 
+// Precarga progresiva de carruseles para scroll instantáneo sin espera
+function activarPrecargaCarruseles() {
+  document.querySelectorAll(".carrusel-pista").forEach((pista) => {
+    const promoverPista = () => {
+      pista.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+        img.loading = "eager";
+      });
+    };
+    pista.addEventListener("touchstart", promoverPista, { once: true, passive: true });
+    pista.addEventListener("scroll", promoverPista, { once: true, passive: true });
+    pista.addEventListener("mouseenter", promoverPista, { once: true, passive: true });
+  });
+
+  const pendientes = Array.from(document.querySelectorAll('.carrusel-pista img[loading="lazy"]'));
+  let idx = 0;
+  const paso = () => {
+    const lote = pendientes.slice(idx, idx + 20);
+    lote.forEach((img) => {
+      img.loading = "eager";
+    });
+    idx += 20;
+    if (idx < pendientes.length) {
+      setTimeout(paso, 110);
+    }
+  };
+  if (pendientes.length) setTimeout(paso, 350);
+}
+
 pintar();
+activarPrecargaCarruseles();
 pintarCarrito();
 inicializarLinksWhatsApp();
