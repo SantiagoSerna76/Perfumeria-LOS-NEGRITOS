@@ -1491,26 +1491,7 @@ body::before, body::after { display: none !important; }
   }
 }
 
-@media (max-width: 768px) {
-  .modal-caja {
-    padding: 1.1rem 0.9rem 1.5rem;
-  }
-  .modal-rejilla {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .modal-foto-caja {
-    width: 160px;
-    height: 180px;
-    margin: 0 auto;
-  }
-  .modal-nombre {
-    font-size: 1.5rem;
-  }
-  .modal-precio-valor {
-    font-size: 1.6rem;
-  }
-}
+/* (Reglas de modal móvil consolidadas en el bloque MOBILE OVERHAUL abajo) */
 
 /* ===== Etiquetas de Oferta & Precios Tachados (Estilo E-commerce Foto 3) ===== */
 .tarjeta {
