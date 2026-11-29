@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261129_v37";
+const ASSETS_VER = "20261129_v38";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -109,6 +109,7 @@ let texto = "";
 let carrito = []; // { nombre, pres, precio }
 const elegida = {};
 let perfumeModalActual = null;
+let listaModalActual = [];
 let animandoCambioModal = false;
 let fotoActivaModalIdx = 0;
 
@@ -335,10 +336,33 @@ function renderizarAcordes(acordes) {
   }).join("");
 }
 
-function abrirModalPerfume(id, dirAnim = 0) {
+function obtenerListaModalParaProducto(id, contenedorLista = null) {
+  if (contenedorLista) {
+    const ids = Array.from(contenedorLista.querySelectorAll(".tarjeta[data-perfume]"))
+      .map((el) => +el.dataset.perfume);
+    if (ids.includes(id)) return ids;
+  }
+  const p = productos[id];
+  if (p) {
+    const gen = p.genero === "U" ? "H" : p.genero;
+    const cat = p.nicho ? "nicho" : (p.arabe ? "arabe" : "disenador");
+    const pista = document.getElementById(`carrusel-${gen}-${cat}`);
+    if (pista) {
+      const ids = Array.from(pista.querySelectorAll(".tarjeta[data-perfume]"))
+        .map((el) => +el.dataset.perfume);
+      if (ids.includes(id)) return ids;
+    }
+  }
+  return productos.map((x) => x.id);
+}
+
+function abrirModalPerfume(id, dirAnim = 0, contenedorLista = null) {
   const p = productos[id];
   if (!p) return;
 
+  if (contenedorLista || !listaModalActual.includes(id)) {
+    listaModalActual = obtenerListaModalParaProducto(id, contenedorLista);
+  }
   perfumeModalActual = id;
   const t = elegida[p.id] ?? 0;
   const presModal = p.pres[t];
@@ -453,12 +477,18 @@ function abrirModalPerfume(id, dirAnim = 0) {
 
 function cambiarPerfumeModal(dir) {
   if (perfumeModalActual === null || animandoCambioModal) return;
+
+  const lista = (listaModalActual && listaModalActual.length)
+    ? listaModalActual
+    : obtenerListaModalParaProducto(perfumeModalActual);
+  if (lista.length <= 1) return;
+
+  const idxActual = lista.indexOf(perfumeModalActual);
+  if (idxActual === -1) return;
+
   animandoCambioModal = true;
-
-  const total = productos.length;
-  let siguiente = (perfumeModalActual + dir + total) % total;
-
-  abrirModalPerfume(siguiente, dir);
+  const siguienteIdx = (idxActual + dir + lista.length) % lista.length;
+  abrirModalPerfume(lista[siguienteIdx], dir);
 
   setTimeout(() => {
     animandoCambioModal = false;
@@ -471,8 +501,11 @@ function cerrarModalPerfume() {
   modal.classList.remove("abierto");
   document.body.style.overflow = "";
   setTimeout(() => {
-    modal.hidden = true;
-    perfumeModalActual = null;
+    if (!modal.classList.contains("abierto")) {
+      modal.hidden = true;
+      perfumeModalActual = null;
+      listaModalActual = [];
+    }
   }, 300);
 }
 
@@ -497,7 +530,8 @@ document.addEventListener("click", (e) => {
   const abrir = e.target.closest("[data-abrir]");
   if (abrir) {
     const id = +abrir.dataset.abrir;
-    abrirModalPerfume(id, 0);
+    const contenedorLista = abrir.closest(".carrusel-pista, #grilla-busqueda");
+    abrirModalPerfume(id, 0, contenedorLista);
     return;
   }
 
