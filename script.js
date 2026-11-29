@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261129_v38";
+const ASSETS_VER = "20261129_v39";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -156,7 +156,8 @@ function calcularPrecioRef(p, precioActual, tipo, idxTalla = 0) {
 }
 
 // ============ TARJETA DE PRODUCTO ============
-function tarjeta(p, idxEnFila = 0) {
+function tarjeta(p, idxEnFila = 0, opciones = {}) {
+  const { altaPrioridad = false, eagerCount = 6 } = opciones;
   const t = elegida[p.id] ?? 0;
   const presActual = p.pres[t];
   const tieneDecants = p.pres.length > 1;
@@ -195,13 +196,13 @@ function tarjeta(p, idxEnFila = 0) {
   const subTexto = presActual.sub || presActual.n;
   const ref = calcularPrecioRef(p, presActual.precio, presActual.tipo, t);
 
-  const loadAttr = idxEnFila < 8 ? 'loading="eager"' : 'loading="lazy"';
-  const prioAttr = idxEnFila < 3 ? ' fetchpriority="high"' : "";
+  const loadAttr = idxEnFila < eagerCount ? 'loading="eager"' : 'loading="lazy"';
+  const prioAttr = (altaPrioridad && idxEnFila < 4) ? ' fetchpriority="high"' : "";
 
   return `<article class="tarjeta" data-perfume="${p.id}">
     <span class="badge-oferta">Oferta -${ref.pct}%</span>
     <div class="foto" data-abrir="${p.id}" role="button" tabindex="0" title="Ver notas de ${esc(p.marca + " " + p.nombre)}">
-      <img src="images/${p.slug}.webp?v=${ASSETS_VER}" alt="${esc(p.marca + " " + p.nombre)}" ${loadAttr}${prioAttr} decoding="auto" onerror="this.remove()">
+      <img src="images/${p.slug}.webp?v=${ASSETS_VER}" alt="${esc(p.marca + " " + p.nombre)}" width="600" height="600" ${loadAttr}${prioAttr} decoding="async" onerror="this.remove()">
       ${frasco}
       <span class="foto-hint">✦ Ver notas</span>
     </div>
@@ -220,10 +221,8 @@ function tarjeta(p, idxEnFila = 0) {
 }
 
 // ============ PINTAR CARRUSELES Y BÚSQUEDA ============
-function pintar() {
+function pintarBusqueda() {
   const q = texto.trim().toLowerCase();
-
-  // Búsqueda en vivo
   const contBusqueda = $("#busqueda-resultados");
   if (q.length > 0) {
     if (contBusqueda) contBusqueda.hidden = false;
@@ -239,20 +238,22 @@ function pintar() {
     const grillaB = $("#grilla-busqueda");
     if (grillaB) {
       grillaB.innerHTML = coincidencias.length
-        ? coincidencias.map(tarjeta).join("")
+        ? coincidencias.map((p, i) => tarjeta(p, i, { eagerCount: 12 })).join("")
         : '<p class="vacio">Intenta buscando por otra marca o nombre.</p>';
     }
   } else {
     if (contBusqueda) contBusqueda.hidden = true;
   }
+}
 
-  // Carruseles organizados por género y categoría
+function pintarCarruseles() {
   const categorias = [
     { cat: "arabe", fn: (p) => p.arabe },
     { cat: "disenador", fn: (p) => !p.arabe && !p.nicho },
     { cat: "nicho", fn: (p) => p.nicho }
   ];
 
+  let esPrimerCarrusel = true;
   for (const g of ["H", "D"]) {
     const prodsGenero = productos.filter((p) => p.genero === g || p.genero === "U");
     for (const c of categorias) {
@@ -260,10 +261,17 @@ function pintar() {
       if (pista) {
         // Ordenar: los más económicos de primero y los más exclusivos al final
         const lista = prodsGenero.filter(c.fn).sort((a, b) => (a.pres[0]?.precio || 0) - (b.pres[0]?.precio || 0));
-        pista.innerHTML = lista.map(tarjeta).join("");
+        const altaPrioridad = esPrimerCarrusel;
+        pista.innerHTML = lista.map((p, i) => tarjeta(p, i, { altaPrioridad, eagerCount: 6 })).join("");
+        esPrimerCarrusel = false;
       }
     }
   }
+}
+
+function pintar() {
+  pintarBusqueda();
+  pintarCarruseles();
 }
 
 // ============ SCROLL SUAVE — SINCRONIZACIÓN PERFECTA BARRA + BOTONES ============
@@ -302,6 +310,9 @@ function desplazarCarruselSuave(pista, dir) {
   }
 
   _carruselAnimando.set(pista, true);
+  if (typeof precargarVentanaPista === "function") {
+    precargarVentanaPista(pista, 1100, 450, scrollDestino);
+  }
   pista.scrollTo({ left: scrollDestino, behavior: "smooth" });
 
   const liberar = () => {
@@ -740,7 +751,7 @@ $("#buscar").addEventListener("input", (e) => {
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(() => {
     texto = e.target.value;
-    pintar();
+    pintarBusqueda();
   }, 120);
 });
 
@@ -1045,32 +1056,139 @@ document.addEventListener("touchend", (e) => {
   }
 }, { passive: true });
 
-// Precarga progresiva de carruseles para scroll instantáneo sin espera
+// Precarga inteligente por visibilidad (vertical + horizontal) y warmup suave post-carga
+function promoverImagen(img) {
+  if (!img || img.dataset.promovida) return;
+  img.dataset.promovida = "1";
+  if (img.loading === "lazy") img.loading = "eager";
+  if (img.complete && img.naturalWidth > 0) {
+    if (typeof img.decode === "function") img.decode().catch(() => {});
+  } else {
+    img.addEventListener("load", () => {
+      if (typeof img.decode === "function") img.decode().catch(() => {});
+    }, { once: true });
+  }
+}
+
+function precargarVentanaPista(pista, margenAdelante = 1100, margenAtras = 350, scrollRef = null) {
+  if (!pista) return;
+  const tarjetas = pista.querySelectorAll(".tarjeta");
+  if (!tarjetas.length) return;
+
+  const anchoVis = pista.clientWidth;
+  if (!anchoVis) {
+    for (let i = 0; i < Math.min(10, tarjetas.length); i++) {
+      promoverImagen(tarjetas[i].querySelector(".foto img"));
+    }
+    return;
+  }
+
+  const baseScroll = scrollRef === null ? pista.scrollLeft : scrollRef;
+  const minX = Math.max(0, baseScroll - margenAtras);
+  const maxX = baseScroll + anchoVis + margenAdelante;
+  for (let i = 0; i < tarjetas.length; i++) {
+    const card = tarjetas[i];
+    const left = card.offsetLeft;
+    if (left + card.offsetWidth < minX) continue;
+    if (left > maxX) break;
+    promoverImagen(card.querySelector(".foto img"));
+  }
+}
+
 function activarPrecargaCarruseles() {
-  document.querySelectorAll(".carrusel-pista").forEach((pista) => {
-    const promoverPista = () => {
-      pista.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-        img.loading = "eager";
+  const pistas = Array.from(document.querySelectorAll(".carrusel-pista"));
+  if (!pistas.length) return;
+
+  const soportaIO = "IntersectionObserver" in window;
+
+  // 1. Observador vertical: al acercarse un carrusel (900px antes), precarga su ventana inicial
+  if (soportaIO) {
+    const obsVertical = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        precargarVentanaPista(entry.target, 1100, 350);
+        obsVertical.unobserve(entry.target);
+      });
+    }, { root: null, rootMargin: "900px 0px", threshold: 0.01 });
+
+    pistas.forEach((pista) => obsVertical.observe(pista));
+  }
+
+  // 2. Observador horizontal + lookahead en scroll por cada carrusel
+  pistas.forEach((pista) => {
+    if (soportaIO) {
+      const obsHorizontal = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          promoverImagen(entry.target.querySelector(".foto img"));
+          obsHorizontal.unobserve(entry.target);
+        });
+      }, { root: pista, rootMargin: "0px 900px 0px 400px", threshold: 0.01 });
+
+      pista.querySelectorAll(".tarjeta").forEach((card) => {
+        const img = card.querySelector(".foto img");
+        if (img && img.loading === "lazy") obsHorizontal.observe(card);
+      });
+    }
+
+    let rafScroll = 0;
+    const programarVentana = () => {
+      if (rafScroll) return;
+      rafScroll = requestAnimationFrame(() => {
+        rafScroll = 0;
+        precargarVentanaPista(pista, 1200, 400);
       });
     };
-    pista.addEventListener("touchstart", promoverPista, { once: true, passive: true });
-    pista.addEventListener("scroll", promoverPista, { once: true, passive: true });
-    pista.addEventListener("mouseenter", promoverPista, { once: true, passive: true });
+    pista.addEventListener("touchstart", programarVentana, { passive: true });
+    pista.addEventListener("scroll", programarVentana, { passive: true });
+    pista.addEventListener("mouseenter", programarVentana, { once: true, passive: true });
   });
 
-  const pendientes = Array.from(document.querySelectorAll('.carrusel-pista img[loading="lazy"]'));
-  let idx = 0;
-  const paso = () => {
-    const lote = pendientes.slice(idx, idx + 20);
-    lote.forEach((img) => {
-      img.loading = "eager";
-    });
-    idx += 20;
-    if (idx < pendientes.length) {
-      setTimeout(paso, 110);
+  // 3. Warmup suave post-carga en round-robin (sin competir con la carga inicial ni gastar en Save-Data)
+  const iniciarWarmup = () => {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || conn.effectiveType === "slow-2g" || conn.effectiveType === "2g")) {
+      return;
     }
+
+    const colas = pistas.map((pista) =>
+      Array.from(pista.querySelectorAll('img[loading="lazy"]')).slice(0, 12)
+    );
+    const ordenados = [];
+    const maxLen = Math.max(0, ...colas.map((c) => c.length));
+    for (let k = 0; k < maxLen; k++) {
+      for (const cola of colas) {
+        if (cola[k]) ordenados.push(cola[k]);
+      }
+    }
+
+    let idx = 0;
+    const paso = () => {
+      let hechos = 0;
+      while (idx < ordenados.length && hechos < 4) {
+        const img = ordenados[idx++];
+        if (!img.dataset.promovida) {
+          promoverImagen(img);
+          hechos++;
+        }
+      }
+      if (idx < ordenados.length) {
+        const programar = () => setTimeout(paso, 260);
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(programar, { timeout: 600 });
+        } else {
+          programar();
+        }
+      }
+    };
+    setTimeout(paso, 300);
   };
-  if (pendientes.length) setTimeout(paso, 350);
+
+  if (document.readyState === "complete") {
+    iniciarWarmup();
+  } else {
+    window.addEventListener("load", iniciarWarmup, { once: true });
+  }
 }
 
 pintar();
