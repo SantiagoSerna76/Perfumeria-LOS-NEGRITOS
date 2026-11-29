@@ -1864,34 +1864,56 @@ body::before, body::after { display: none !important; }
   .modal-caja {
     width: 96vw;
     max-height: 92vh;
-    padding: .8rem .7rem 1.2rem;
+    padding: .7rem .75rem 1.2rem;
+  }
+  .modal-controles-top {
+    position: static;
+    width: 100%;
+    justify-content: flex-end;
+    margin-bottom: .45rem;
   }
   .modal-rejilla {
     grid-template-columns: 1fr;
     gap: .8rem;
   }
-  /* En móvil: foto ocupa todo el ancho, flechas se muestran debajo en una fila */
+  /* En móvil: foto centrada arriba en fila completa, flechas centradas debajo en fila 2 */
   .modal-foto-stage {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
     justify-content: center;
-    gap: 0.5rem 0.8rem;
+    justify-items: center;
+    gap: 0.55rem 1.25rem;
   }
   .modal-foto-caja {
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: min(260px, 80vw);
     height: 260px;
     margin: 0;
     padding: 0.7rem;
-    order: 0;
-    flex: 0 0 auto;
   }
   .modal-foto-flecha {
     width: 36px;
     height: 36px;
     font-size: 1.3rem;
-    order: 1; /* se van debajo de la foto al hacer wrap */
+    touch-action: manipulation;
+  }
+  .modal-foto-flecha-prev {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .modal-foto-flecha-next {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .modal-nav-mini, .modal-cerrar {
+    touch-action: manipulation;
   }
   .modal-cab-info {
-    padding-right: 80px;
+    padding-right: 0;
     text-align: left;
   }
   .modal-marca { font-size: .68rem; }
@@ -1903,7 +1925,6 @@ body::before, body::after { display: none !important; }
   .modal-precio-valor { font-size: 1.45rem; }
   .modal-btn-carrito { padding: .6rem .8rem; font-size: .82rem; }
   .modal-btn-wa { padding: .5rem .8rem; font-size: .78rem; }
-  .modal-controles-top { top: .5rem; right: .5rem; }
 
   /* --- Pie --- */
   .pie {
