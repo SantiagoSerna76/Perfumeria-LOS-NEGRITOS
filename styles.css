@@ -267,21 +267,88 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   .fila-nav {
     display: none;
   }
-  .carrusel-wrap::before,
-  .carrusel-wrap::after {
+  .carrusel-wrap::before {
     display: none;
   }
+  .carrusel-wrap::after {
+    display: block;
+    pointer-events: none;
+    width: 32px;
+    background: linear-gradient(270deg, rgba(11, 8, 16, 0.85) 0%, transparent 100%);
+    z-index: 2;
+  }
   .carrusel-pista {
-    padding-bottom: 0.8rem;
+    padding-bottom: 0.6rem;
+    padding-left: 0.3rem;
     scrollbar-width: none;
-    gap: 0.8rem;
+    gap: 0.75rem;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 0.3rem;
   }
   .carrusel-pista::-webkit-scrollbar {
     display: none;
   }
   .carrusel-pista .tarjeta {
-    flex: 0 0 52vw;
-    max-width: 200px;
+    flex: 0 0 68vw;
+    max-width: 240px;
+    scroll-snap-align: start;
+  }
+}
+
+/* Swipe hint (solo móvil) */
+.swipe-hint {
+  display: none;
+}
+@media (max-width: 768px) {
+  .swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    font-size: .72rem;
+    color: var(--oro-claro);
+    opacity: .7;
+    margin-top: .2rem;
+    padding: .15rem 0;
+    letter-spacing: .03em;
+    transition: opacity .5s ease;
+  }
+  .swipe-hint.oculto {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .swipe-hint svg {
+    width: 14px;
+    height: 14px;
+    animation: swipeArrow 1.6s ease-in-out infinite;
+  }
+  @keyframes swipeArrow {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+  }
+}
+
+/* Scroll progress dots (solo móvil) */
+.scroll-dots {
+  display: none;
+}
+@media (max-width: 768px) {
+  .scroll-dots {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    padding: .4rem 0 .1rem;
+  }
+  .scroll-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(212, 175, 106, 0.2);
+    transition: background .3s ease, transform .3s ease;
+  }
+  .scroll-dot.activo {
+    background: var(--oro);
+    transform: scale(1.3);
   }
 }
 
@@ -1769,13 +1836,25 @@ body::before, body::after { display: none !important; }
 
   /* --- Secciones generales --- */
   .seccion { padding: 1.5rem .8rem; }
-  .titulo { font-size: 1.3rem; gap: .6rem; margin-bottom: 1rem; }
+  .titulo { font-size: 1.3rem; gap: .6rem; margin-bottom: .6rem; }
+
+  /* --- Chips de categoría sticky --- */
+  .chips {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: linear-gradient(180deg, var(--noche) 85%, transparent 100%);
+    padding: .55rem 0 .7rem;
+    gap: .45rem;
+    margin-bottom: .8rem;
+  }
+  .chip { padding: .4rem .9rem; font-size: .8rem; }
 
   /* --- Fila de categoría --- */
-  .fila-categoria { margin-bottom: 2rem; }
-  .fila-cabecera { margin-bottom: .7rem; padding-bottom: .4rem; }
-  .fila-cabecera h3 { font-size: 1.15rem; }
-  .subtitulo-fila { font-size: .75rem; }
+  .fila-categoria { margin-bottom: 2.2rem; }
+  .fila-cabecera { margin-bottom: .5rem; padding-bottom: .3rem; }
+  .fila-cabecera h3 { font-size: 1.1rem; }
+  .subtitulo-fila { font-size: .73rem; }
 
   /* --- Tarjetas de producto --- */
   .tarjeta {
@@ -1801,14 +1880,12 @@ body::before, body::after { display: none !important; }
     letter-spacing: .04em;
   }
 
-  /* --- Selector de tallas más compacto --- */
-  .talla { padding: .3rem .05rem; font-size: .7rem; }
-  .rotulo-pres { font-size: .55rem; }
+  /* --- Selector de tallas más accesible --- */
+  .talla { padding: .35rem .15rem; font-size: .72rem; min-width: 2.2rem; }
+  .rotulo-pres { font-size: .58rem; }
 
   /* --- Búsqueda --- */
   .buscar { width: 100%; font-size: .88rem; }
-  .chips { gap: .4rem; margin-bottom: 1.2rem; }
-  .chip { padding: .35rem .8rem; font-size: .78rem; }
 
   /* --- Sección decants / precios --- */
   .decants { padding: 1.5rem .8rem; }
@@ -1937,7 +2014,7 @@ body::before, body::after { display: none !important; }
   .hero h1 { font-size: 1.55rem; }
   .hero p { font-size: .82rem; }
   .hero-logo-showcase { width: 110px; }
-  .carrusel-pista .tarjeta { flex: 0 0 60vw; max-width: 185px; }
+  .carrusel-pista .tarjeta { flex: 0 0 72vw; max-width: 220px; }
   .logo { font-size: 1.25rem; }
   .logo-img { height: 26px; }
   .titulo { font-size: 1.15rem; }

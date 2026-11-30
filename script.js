@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261129_v47";
+const ASSETS_VER = "20261130_v48";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -1195,3 +1195,76 @@ pintar();
 activarPrecargaCarruseles();
 pintarCarrito();
 inicializarLinksWhatsApp();
+
+// ============ MOBILE SWIPE INDICATORS ============
+(function activarSwipeMobile() {
+  if (window.innerWidth > 768) return;
+
+  document.querySelectorAll(".carrusel-wrap").forEach((wrap) => {
+    const pista = wrap.querySelector(".carrusel-pista");
+    if (!pista) return;
+
+    // --- Swipe hint ---
+    const hint = document.createElement("div");
+    hint.className = "swipe-hint";
+    hint.innerHTML = 'Desliza para ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
+    wrap.after(hint);
+
+    // --- Scroll dots ---
+    const dotsWrap = document.createElement("div");
+    dotsWrap.className = "scroll-dots";
+    hint.after(dotsWrap);
+
+    const crearDots = () => {
+      const tarjetas = pista.querySelectorAll(".tarjeta");
+      const total = tarjetas.length;
+      // Max 7 dots to avoid clutter
+      const numDots = Math.min(total, 7);
+      dotsWrap.innerHTML = "";
+      for (let i = 0; i < numDots; i++) {
+        const dot = document.createElement("span");
+        dot.className = "scroll-dot" + (i === 0 ? " activo" : "");
+        dotsWrap.appendChild(dot);
+      }
+      return numDots;
+    };
+
+    let numDots = crearDots();
+
+    const actualizarDots = () => {
+      if (!numDots) return;
+      const maxScroll = pista.scrollWidth - pista.clientWidth;
+      if (maxScroll <= 0) return;
+      const progreso = pista.scrollLeft / maxScroll;
+      const idxActivo = Math.round(progreso * (numDots - 1));
+      dotsWrap.querySelectorAll(".scroll-dot").forEach((d, i) => {
+        d.classList.toggle("activo", i === idxActivo);
+      });
+    };
+
+    // Hide hint on first scroll
+    let hintVisible = true;
+    const ocultarHint = () => {
+      if (!hintVisible) return;
+      hintVisible = false;
+      hint.classList.add("oculto");
+    };
+
+    let rafDots = 0;
+    pista.addEventListener("scroll", () => {
+      ocultarHint();
+      if (rafDots) return;
+      rafDots = requestAnimationFrame(() => {
+        rafDots = 0;
+        actualizarDots();
+      });
+    }, { passive: true });
+
+    // Recalc dots when content changes (MutationObserver)
+    const obs = new MutationObserver(() => {
+      numDots = crearDots();
+      actualizarDots();
+    });
+    obs.observe(pista, { childList: true });
+  });
+})();
