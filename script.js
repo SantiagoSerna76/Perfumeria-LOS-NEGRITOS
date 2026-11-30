@@ -894,10 +894,10 @@ function actualizarZonaBadge() {
   badge.hidden = false;
   if (envio.esLocal) {
     badge.className = "envio-zona-badge local";
-    badge.innerHTML = `🏘️ <strong>Oriente Antioqueño</strong> · Domicilio fijo: <strong>${cop(envio.costo)}</strong>`;
+    badge.innerHTML = `<strong>Oriente Antioqueño</strong> · Domicilio fijo: <strong>${cop(envio.costo)}</strong>`;
   } else {
     badge.className = "envio-zona-badge nacional";
-    badge.innerHTML = `🚚 <strong>Envío Nacional</strong> · Pagas el envío al llegar <em>(contraentrega)</em>`;
+    badge.innerHTML = `<strong>Envío Nacional</strong> · Pagas el envío al llegar <em>(contraentrega)</em>`;
   }
 }
 
