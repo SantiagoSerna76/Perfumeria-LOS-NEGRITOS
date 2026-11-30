@@ -289,22 +289,74 @@ function productoPassaFiltros(p) {
   return true;
 }
 
+const ALIAS_NOTAS_TEXTO = {
+  "vainilla": "avainillado",
+  "madera": "amaderado",
+  "maderas": "amaderado",
+  "fruta": "afrutados",
+  "frutas": "afrutados",
+  "frutal": "afrutados",
+  "flor": "floral",
+  "flores": "floral",
+  "rosa": "rosas",
+  "almizcle": "almizclado",
+  "almendra": "almendrado",
+  "nuez": "nueces",
+  "humo": "ahumado",
+  "mar": "marino",
+  "agua": "acuatico",
+  "especia": "especiado",
+  "especias": "especiado"
+};
+
+function normalizarTextoBusqueda(t) {
+  return (t || "")
+    .toString()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function coincidenciaTextoProducto(p, qNorm) {
+  const nombreCompleto = normalizarTextoBusqueda(p.marca + " " + p.nombre);
+  if (nombreCompleto.includes(qNorm)) {
+    return { coincide: true, tier: 0, acordePos: 0 };
+  }
+
+  if (qNorm.length >= 3 && Array.isArray(p.acordes) && p.acordes.length) {
+    const qAlias = ALIAS_NOTAS_TEXTO[qNorm] || qNorm;
+    const pos = p.acordes.findIndex((a) => {
+      const aNorm = normalizarTextoBusqueda(a);
+      return aNorm.includes(qNorm) || aNorm.includes(qAlias);
+    });
+    if (pos !== -1) {
+      return { coincide: true, tier: 1, acordePos: pos };
+    }
+  }
+
+  return { coincide: false, tier: 99, acordePos: 99 };
+}
+
 function pintarBusqueda() {
-  const q = texto.trim().toLowerCase();
+  const qNorm = normalizarTextoBusqueda(texto);
   const contBusqueda = $("#busqueda-resultados");
-  const tieneTexto = q.length > 0;
+  const tieneTexto = qNorm.length > 0;
   const tieneFiltros = hayFiltrosActivos();
 
   if (tieneTexto || tieneFiltros) {
     if (contBusqueda) contBusqueda.hidden = false;
 
     let coincidencias = productos;
+    const infoTextoPorId = new Map();
 
-    // Filtro de texto
+    // Filtro de texto (marca, nombre y notas/acordes)
     if (tieneTexto) {
-      coincidencias = coincidencias.filter((p) =>
-        (p.marca + " " + p.nombre).toLowerCase().includes(q)
-      );
+      coincidencias = coincidencias.filter((p) => {
+        const res = coincidenciaTextoProducto(p, qNorm);
+        if (res.coincide) infoTextoPorId.set(p.id, res);
+        return res.coincide;
+      });
     }
 
     // Aplicar filtros
@@ -312,8 +364,18 @@ function pintarBusqueda() {
       coincidencias = coincidencias.filter(productoPassaFiltros);
     }
 
-    // Ordenar primero por qué tan dominante es el acorde buscado (#1, #2, #3), luego por precio
+    // Ordenar: 1) nombre/marca antes que nota, 2) posición del acorde buscado/filtrado, 3) precio
     coincidencias.sort((a, b) => {
+      if (tieneTexto) {
+        const infoA = infoTextoPorId.get(a.id);
+        const infoB = infoTextoPorId.get(b.id);
+        if (infoA && infoB) {
+          if (infoA.tier !== infoB.tier) return infoA.tier - infoB.tier;
+          if (infoA.tier === 1 && infoA.acordePos !== infoB.acordePos) {
+            return infoA.acordePos - infoB.acordePos;
+          }
+        }
+      }
       if (filtros.olores.size > 0) {
         const diffRel = relevanciaOlfativa(a) - relevanciaOlfativa(b);
         if (diffRel !== 0) return diffRel;
