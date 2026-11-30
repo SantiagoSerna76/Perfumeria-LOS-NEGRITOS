@@ -111,18 +111,31 @@ const filtros = {
   olores: new Set()
 };
 
-// Familias olfativas agrupadas por acordes del catálogo
+// Familias olfativas mapeadas a los acordes principales reales (top 3 del perfume)
 const FAMILIAS_OLFATIVAS = {
-  amaderado: ["amaderado", "leñoso", "oud", "conífera", "musgoso", "pachulí"],
-  dulce: ["dulce", "avainillado", "caramelo", "cacao", "chocolate", "amielado", "miel", "malvavisco", "algodón de azúcar", "lactónico"],
-  floral: ["florales", "rosas", "floral blanco", "violeta", "iris", "nardos", "tuberosa", "floral amarillo", "lavanda"],
-  fresco: ["fresco", "ozónico", "verde", "herbal", "aromático"],
+  amaderado: ["amaderado", "leñoso"],
+  dulce: ["dulce", "avainillado", "caramelo", "cacao", "chocolate", "amielado", "miel"],
+  floral: ["florales", "floral blanco", "rosas", "floral amarillo", "violeta", "iris", "lavanda", "nardos", "tuberosa"],
+  fresco: ["fresco", "aromático", "verde", "ozónico"],
   citrico: ["cítrico", "agrios"],
-  especiado: ["cálido especiado", "fresco especiado", "picante fresco", "canela", "jengibre", "especiado suave", "anís"],
-  oriental: ["ámbar", "balsámico", "ahumado", "tabaco", "animálico", "ron", "licor", "café"],
-  frutal: ["afrutados", "frutos rojos", "cereza", "mango", "melón", "tropical", "coco", "ruibarbo"],
+  especiado: ["cálido especiado", "fresco especiado", "picante fresco", "especiado suave"],
+  ambar: ["ámbar", "oud", "balsámico", "ahumado", "tabaco"],
+  frutal: ["afrutados", "frutos rojos", "cereza", "mango", "melón", "tropical", "coco"],
   cuero: ["cuero"],
-  acuatico: ["acuático", "marino", "salado"]
+  acuatico: ["acuático", "marino"]
+};
+
+const NOMBRES_FAMILIAS = {
+  amaderado: "Amaderado",
+  dulce: "Dulce",
+  floral: "Floral",
+  fresco: "Fresco",
+  citrico: "Cítrico",
+  especiado: "Especiado",
+  ambar: "Ámbar / Oud",
+  frutal: "Frutal",
+  cuero: "Cuero",
+  acuatico: "Acuático"
 };
 let perfumeModalActual = null;
 let listaModalActual = [];
@@ -241,6 +254,18 @@ function hayFiltrosActivos() {
   return filtros.genero || filtros.precioMin > 0 || filtros.precioMax > 0 || filtros.olores.size > 0;
 }
 
+function relevanciaOlfativa(p) {
+  if (filtros.olores.size === 0) return 0;
+  const topAcordes = (p.acordes || []).slice(0, 3).map(a => a.toLowerCase());
+  let mejorPos = 99;
+  for (const fam of filtros.olores) {
+    const acordesFamilia = FAMILIAS_OLFATIVAS[fam] || [];
+    const idx = topAcordes.findIndex(ac => acordesFamilia.includes(ac));
+    if (idx !== -1 && idx < mejorPos) mejorPos = idx;
+  }
+  return mejorPos;
+}
+
 function productoPassaFiltros(p) {
   // Género
   if (filtros.genero) {
@@ -251,23 +276,14 @@ function productoPassaFiltros(p) {
     }
   }
 
-  // Precio (usa el precio más bajo disponible del producto)
+  // Precio (Frasco 1.1)
   const precioBase = p.pres[0]?.precio || 0;
   if (filtros.precioMin > 0 && precioBase < filtros.precioMin) return false;
   if (filtros.precioMax > 0 && precioBase > filtros.precioMax) return false;
 
-  // Familias olfativas
+  // Familias olfativas (solo entre los 3 acordes principales visibles del perfume)
   if (filtros.olores.size > 0) {
-    const acordesProd = (p.acordes || []).map(a => a.toLowerCase());
-    let coincide = false;
-    for (const fam of filtros.olores) {
-      const acordesFamilia = FAMILIAS_OLFATIVAS[fam] || [];
-      if (acordesFamilia.some(ac => acordesProd.includes(ac))) {
-        coincide = true;
-        break;
-      }
-    }
-    if (!coincide) return false;
+    if (relevanciaOlfativa(p) >= 99) return false;
   }
 
   return true;
@@ -296,8 +312,14 @@ function pintarBusqueda() {
       coincidencias = coincidencias.filter(productoPassaFiltros);
     }
 
-    // Ordenar por precio
-    coincidencias.sort((a, b) => (a.pres[0]?.precio || 0) - (b.pres[0]?.precio || 0));
+    // Ordenar primero por qué tan dominante es el acorde buscado (#1, #2, #3), luego por precio
+    coincidencias.sort((a, b) => {
+      if (filtros.olores.size > 0) {
+        const diffRel = relevanciaOlfativa(a) - relevanciaOlfativa(b);
+        if (diffRel !== 0) return diffRel;
+      }
+      return (a.pres[0]?.precio || 0) - (b.pres[0]?.precio || 0);
+    });
 
     const conteo = $("#busqueda-conteo");
     if (conteo) {
@@ -307,7 +329,9 @@ function pintarBusqueda() {
         const nombres = { H: "Caballero", D: "Dama", U: "Unisex" };
         partes.push(nombres[filtros.genero] || filtros.genero);
       }
-      if (filtros.olores.size > 0) partes.push([...filtros.olores].join(", "));
+      if (filtros.olores.size > 0) {
+        partes.push([...filtros.olores].map(f => NOMBRES_FAMILIAS[f] || f).join(", "));
+      }
       if (filtros.precioMin > 0 || filtros.precioMax > 0) {
         const rango = filtros.precioMin > 0 && filtros.precioMax > 0
           ? `${cop(filtros.precioMin)} - ${cop(filtros.precioMax)}`
