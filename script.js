@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261130_v55";
+const ASSETS_VER = "20261130_v56";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -55,14 +55,8 @@ const GANANCIA_DECANTS = {
 
 // Reglas Comerciales de Descuentos
 const PROMOS_CONFIG = {
-  ENVIO_GRATIS_MIN: 180000,
-  CUPONES: {
-    "LAIR10": { valor: 10000, minSubtotal: 100000, label: "Cupón LAIR10 (-$10.000)" },
-    "PRIMERACOMPRA": { valor: 10000, minSubtotal: 90000, label: "Cupón Bienvenida (-$10.000)" },
-    "VIP": { valor: 15000, minSubtotal: 150000, label: "Cupón VIP (-$15.000)" }
-  }
+  ENVIO_GRATIS_MIN: 180000
 };
-let cuponActivo = null;
 
 const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
   const esNicho = MARCAS_NICHO.includes(marca);
@@ -664,21 +658,6 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // 5.2 Cupones de descuento (Clic en chip sugerido o botón aplicar)
-  const chipCupon = e.target.closest("[data-codigo]");
-  if (chipCupon) {
-    const cod = chipCupon.dataset.codigo;
-    const input = $("#cuponInput");
-    if (input) input.value = cod;
-    aplicarCupon(cod);
-    return;
-  }
-  if (e.target.id === "btnAplicarCupon") {
-    const input = $("#cuponInput");
-    if (input) aplicarCupon(input.value);
-    return;
-  }
-
   // 5.5 Galería de fotos en modal: cambio por puntos, flechas o clic en imagen
   const dotF = e.target.closest("[data-idx-foto]");
   if (dotF) {
@@ -737,14 +716,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Input de cupón: tecla Enter
-document.addEventListener("keydown", (e) => {
-  if (e.target.id === "cuponInput" && e.key === "Enter") {
-    e.preventDefault();
-    aplicarCupon(e.target.value);
-  }
-});
-
 // Búsqueda (Debounce para evitar tirones al escribir)
 let searchDebounceTimer = null;
 $("#buscar").addEventListener("input", (e) => {
@@ -763,8 +734,6 @@ function calcularPromociones() {
       subtotal: 0,
       descuentoCombo: 0,
       motivoCombo: "",
-      descuentoCupon: 0,
-      motivoCupon: "",
       totalDescuento: 0,
       envioGratis: false,
       totalFinal: 0,
@@ -801,19 +770,9 @@ function calcularPromociones() {
     motivoCombo += " + Trío Decants (-$10.000)";
   }
 
-  // 3. Cupones de descuento
-  let descuentoCupon = 0;
-  let motivoCupon = "";
-  if (cuponActivo) {
-    if (subtotal >= (cuponActivo.minSubtotal || 0)) {
-      descuentoCupon = cuponActivo.valor;
-      motivoCupon = cuponActivo.label;
-    }
-  }
-
   // Cuidar el margen comercial (tope máximo acumulado)
   const maxDescuentoPermitido = Math.max(0, Math.min(subtotal - 30000, 45000));
-  const totalDescuento = Math.min(descuentoCombo + descuentoCupon, maxDescuentoPermitido);
+  const totalDescuento = Math.min(descuentoCombo, maxDescuentoPermitido);
 
   const totalFinal = Math.max(0, subtotal - totalDescuento);
   const envioGratis = totalFinal >= PROMOS_CONFIG.ENVIO_GRATIS_MIN || frascos >= 2;
@@ -822,48 +781,12 @@ function calcularPromociones() {
     subtotal,
     descuentoCombo,
     motivoCombo,
-    descuentoCupon,
-    motivoCupon,
     totalDescuento,
     envioGratis,
     totalFinal,
     frascos,
     decants
   };
-}
-
-function aplicarCupon(codigo) {
-  if (!codigo) return;
-  const cod = codigo.trim().toUpperCase();
-  const info = PROMOS_CONFIG.CUPONES[cod];
-  const msgEl = $("#cuponMensaje");
-  const promo = calcularPromociones();
-
-  if (!info) {
-    if (msgEl) {
-      msgEl.hidden = false;
-      msgEl.className = "cupon-msg cupon-error";
-      msgEl.textContent = "El código ingresado no es válido o ha expirado.";
-    }
-    return;
-  }
-
-  if (promo.subtotal < (info.minSubtotal || 0)) {
-    if (msgEl) {
-      msgEl.hidden = false;
-      msgEl.className = "cupon-msg cupon-error";
-      msgEl.textContent = `Este cupón requiere un pedido mínimo de ${cop(info.minSubtotal)}.`;
-    }
-    return;
-  }
-
-  cuponActivo = { codigo: cod, valor: info.valor, minSubtotal: info.minSubtotal, label: info.label };
-  if (msgEl) {
-    msgEl.hidden = false;
-    msgEl.className = "cupon-msg cupon-exito";
-    msgEl.textContent = `¡Cupón ${cod} activado! Descuento de ${cop(info.valor)}.`;
-  }
-  pintarCarrito();
 }
 
 // ============ RENDERIZADO DEL CARRITO ============
@@ -932,20 +855,6 @@ function pintarCarrito() {
     }
   }
 
-  // Fila descuento cupón
-  const filaCupon = $("#filaDescuentoCupon");
-  const labelCupon = $("#labelDescuentoCupon");
-  const montoCupon = $("#montoDescuentoCupon");
-  if (filaCupon && labelCupon && montoCupon) {
-    if (promo.descuentoCupon > 0) {
-      filaCupon.hidden = false;
-      labelCupon.textContent = promo.motivoCupon;
-      montoCupon.textContent = `-${cop(promo.descuentoCupon)}`;
-    } else {
-      filaCupon.hidden = true;
-    }
-  }
-
   // Envío
   const envioMonto = $("#envioMonto");
   if (envioMonto) {
@@ -985,30 +894,29 @@ function pintarCarrito() {
       : "";
   }
 
-  // Botón de WhatsApp con mensaje comercial completo
+  // Botón de WhatsApp con mensaje comercial limpio y compatible en móviles
   const btnPedir = $("#pedir");
   if (btnPedir) {
     if (n > 0) {
-      let msg = "Hola, quisiera confirmar el siguiente pedido desde la tienda web:\n\n";
+      let msg = "Hola, quisiera confirmar el siguiente pedido en L-air:\n\n";
+      msg += "*Productos:*\n";
       msg += carrito.map((it, idx) => `${idx + 1}. ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n");
-      msg += `\n\n─────────────────\n`;
+      msg += `\n\n------------\n`;
       msg += `Subtotal: ${cop(promo.subtotal)}\n`;
       if (promo.descuentoCombo > 0) {
-        msg += `🔥 ${promo.motivoCombo}: -${cop(promo.descuentoCombo)}\n`;
-      }
-      if (promo.descuentoCupon > 0) {
-        msg += `🎁 ${promo.motivoCupon}: -${cop(promo.descuentoCupon)}\n`;
+        msg += `${promo.motivoCombo}: -${cop(promo.descuentoCombo)}\n`;
       }
       if (promo.totalDescuento > 0) {
-        msg += `✨ Ahorro total cliente: ${cop(promo.totalDescuento)}\n`;
+        msg += `Ahorro total: ${cop(promo.totalDescuento)}\n`;
       }
-      msg += `🚚 Envío: ${promo.envioGratis ? "¡GRATIS A NIVEL NACIONAL! 🎉" : "Por coordinar / Contraentrega"}\n`;
-      msg += `💰 TOTAL A PAGAR: ${cop(promo.totalFinal)}\n`;
-      msg += `─────────────────\n\n`;
-      msg += `📍 Ciudad y dirección de entrega:\n`;
-      msg += `👤 Nombre completo:\n`;
-      msg += `📱 Teléfono de contacto:\n\n`;
-      msg += `¿Me confirman disponibilidad para despacho inmediato y medios de pago (Nequi / Daviplata / Bancolombia / Contraentrega)?`;
+      msg += `Envío: ${promo.envioGratis ? "GRATIS a nivel nacional" : "Por coordinar / Contraentrega"}\n`;
+      msg += `*TOTAL A PAGAR: ${cop(promo.totalFinal)}*\n`;
+      msg += `------------\n\n`;
+      msg += `*Datos de entrega:*\n`;
+      msg += `- Ciudad y dirección:\n`;
+      msg += `- Nombre completo:\n`;
+      msg += `- Teléfono:\n\n`;
+      msg += `¿Me confirman disponibilidad y medios de pago? (Nequi / Daviplata / Bancolombia / Contraentrega)`;
 
       btnPedir.href = generarLinkWhatsApp(msg);
       btnPedir.hidden = false;
