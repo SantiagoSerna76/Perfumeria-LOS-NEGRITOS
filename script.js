@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261130_v56";
+const ASSETS_VER = "20261130_v57";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -909,14 +909,14 @@ function pintarCarrito() {
       if (promo.totalDescuento > 0) {
         msg += `Ahorro total: ${cop(promo.totalDescuento)}\n`;
       }
-      msg += `Envío: ${promo.envioGratis ? "GRATIS a nivel nacional" : "Por coordinar / Contraentrega"}\n`;
+      msg += `Envío: ${promo.envioGratis ? "GRATIS a nivel nacional" : "Por coordinar"}\n`;
       msg += `*TOTAL A PAGAR: ${cop(promo.totalFinal)}*\n`;
       msg += `------------\n\n`;
       msg += `*Datos de entrega:*\n`;
       msg += `- Ciudad y dirección:\n`;
       msg += `- Nombre completo:\n`;
       msg += `- Teléfono:\n\n`;
-      msg += `¿Me confirman disponibilidad y medios de pago? (Nequi / Daviplata / Bancolombia / Contraentrega)`;
+      msg += `¿Me confirman disponibilidad y datos para pago por Nequi o Bancolombia?`;
 
       btnPedir.href = generarLinkWhatsApp(msg);
       btnPedir.hidden = false;
