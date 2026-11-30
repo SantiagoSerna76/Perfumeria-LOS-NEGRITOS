@@ -843,62 +843,19 @@ function esOrienteAntioqueno(departamento, ciudad) {
 }
 
 function calcularEnvio() {
-  const depto = envioEstado.departamento.trim();
-  const ciudad = envioEstado.ciudad.trim();
-
-  if (!depto || !ciudad) {
-    return {
-      definido: false,
-      esLocal: false,
-      costo: 0,
-      etiqueta: "Envío",
-      textoValor: "Por calcular",
-      notaTotal: ""
-    };
-  }
-
-  if (esOrienteAntioqueno(depto, ciudad)) {
-    const tarifa = typeof TARIFA_ORIENTE_ANTIOQUENO === "number" ? TARIFA_ORIENTE_ANTIOQUENO : 5000;
-    return {
-      definido: true,
-      esLocal: true,
-      costo: tarifa,
-      etiqueta: "Envío Oriente Antioqueño",
-      textoValor: cop(tarifa),
-      notaTotal: `Incluye domicilio local (${cop(tarifa)}) en ${ciudad}`
-    };
-  }
-
   return {
-    definido: true,
+    definido: Boolean(envioEstado.departamento.trim() && envioEstado.ciudad.trim()),
     esLocal: false,
     costo: 0,
-    etiqueta: "Envío Nacional",
-    textoValor: "Contraentrega",
-    notaTotal: `Pagas el envío al recibir en ${ciudad}, ${depto}`
+    etiqueta: "Envío",
+    textoValor: "Se coordina por chat",
+    notaTotal: ""
   };
 }
 
 function actualizarZonaBadge() {
   const badge = $("#envioZonaBadge");
-  if (!badge) return;
-  const envio = calcularEnvio();
-
-  if (!envio.definido) {
-    badge.hidden = true;
-    badge.className = "envio-zona-badge";
-    badge.textContent = "";
-    return;
-  }
-
-  badge.hidden = false;
-  if (envio.esLocal) {
-    badge.className = "envio-zona-badge local";
-    badge.innerHTML = `<strong>Oriente Antioqueño</strong> · Domicilio fijo: <strong>${cop(envio.costo)}</strong>`;
-  } else {
-    badge.className = "envio-zona-badge nacional";
-    badge.innerHTML = `<strong>Envío Nacional</strong> · Pagas el envío al llegar <em>(contraentrega)</em>`;
-  }
+  if (badge) badge.hidden = true;
 }
 
 function inicializarSelectorEnvio() {
@@ -1007,7 +964,6 @@ function inicializarSelectorEnvio() {
           <span class="envio-opcion-nombre">${item.personalizada ? `Usar "<strong>${esc(item.municipio)}</strong>"` : `<strong>${esc(item.municipio)}</strong>`}</span>
           <span class="envio-opcion-depto">${esc(item.departamento)}</span>
         </div>
-        <span class="envio-opcion-tag ${item.oriente ? "local" : "nacional"}">${item.oriente ? "$5.000" : "Contraentrega"}</span>
       </button>
     `).join("");
 
@@ -1182,40 +1138,18 @@ function pintarCarrito() {
     }
   }
 
-  // Envío calculado según ubicación
+  // Envío (se coordina por WhatsApp)
   const envioLabel = $("#envioLabel");
   const envioMonto = $("#envioMonto");
   if (envioLabel && envioMonto) {
-    envioLabel.textContent = n > 0 && envio.definido ? envio.etiqueta : "Envío";
-    if (n === 0) {
-      envioMonto.textContent = "Por calcular";
-      envioMonto.className = "";
-    } else if (!envio.definido) {
-      envioMonto.textContent = "Selecciona municipio";
-      envioMonto.className = "";
-    } else if (envio.esLocal) {
-      envioMonto.textContent = envio.textoValor;
-      envioMonto.className = "envio-gratis-txt";
-    } else {
-      envioMonto.textContent = envio.textoValor;
-      envioMonto.className = "envio-contraentrega-txt";
-    }
+    envioLabel.textContent = "Envío";
+    envioMonto.textContent = n === 0 ? "Por calcular" : "Se coordina por chat";
+    envioMonto.className = n > 0 ? "envio-contraentrega-txt" : "";
   }
 
-  // Total (incluye $5.000 si es Oriente Antioqueño)
-  const totalConEnvio = n > 0 ? promo.totalFinal + envio.costo : 0;
+  // Total productos (sin sumar envío)
   const totalEl = $("#total");
-  if (totalEl) totalEl.textContent = cop(totalConEnvio);
-
-  const totalEnvioNota = $("#totalEnvioNota");
-  if (totalEnvioNota) {
-    if (n > 0 && envio.definido) {
-      totalEnvioNota.textContent = envio.notaTotal;
-      totalEnvioNota.hidden = false;
-    } else {
-      totalEnvioNota.hidden = true;
-    }
-  }
+  if (totalEl) totalEl.textContent = cop(n > 0 ? promo.totalFinal : 0);
 
   // Nota mayorista
   const notaEl = $("#nota");
@@ -1225,18 +1159,13 @@ function pintarCarrito() {
       : "";
   }
 
-  // Botón de WhatsApp con cálculo de envío y datos de entrega incluidos
+  // Botón de WhatsApp con datos de entrega incluidos
   const btnPedir = $("#pedir");
   if (btnPedir) {
     if (n > 0) {
       const ciudadTexto = envioEstado.ciudad.trim() || "(Por definir)";
       const deptoTexto = envioEstado.departamento.trim() || "(Por definir)";
       const dirTexto = envioEstado.direccion.trim() || "(Por definir)";
-      const envioResumen = !envio.definido
-        ? "Por calcular"
-        : envio.esLocal
-          ? `${cop(envio.costo)} (Oriente Antioqueño)`
-          : "Contraentrega (el cliente paga al recibir)";
 
       let msg = "Hola, quisiera confirmar el siguiente pedido en L-air:\n\n";
       msg += "*Productos:*\n";
@@ -1249,19 +1178,16 @@ function pintarCarrito() {
       if (promo.totalDescuento > 0) {
         msg += `Ahorro total: ${cop(promo.totalDescuento)}\n`;
       }
-      msg += `Envío: ${envioResumen}\n`;
-      msg += `*TOTAL A PAGAR: ${cop(totalConEnvio)}*`;
-      if (envio.definido && !envio.esLocal) {
-        msg += ` (+ envío contraentrega)`;
-      }
-      msg += `\n------------\n\n`;
+      msg += `Envío: Por coordinar según destino\n`;
+      msg += `*TOTAL PRODUCTOS: ${cop(promo.totalFinal)}*\n`;
+      msg += `------------\n\n`;
       msg += `*Datos de entrega:*\n`;
       msg += `- Departamento: ${deptoTexto}\n`;
       msg += `- Ciudad / Municipio: ${ciudadTexto}\n`;
       msg += `- Dirección: ${dirTexto}\n`;
       msg += `- Nombre completo:\n`;
       msg += `- Teléfono:\n\n`;
-      msg += `¿Me confirman disponibilidad y datos para pago por Nequi o Bancolombia?`;
+      msg += `¿Me confirman disponibilidad, valor del envío y datos para pago?`;
 
       btnPedir.href = generarLinkWhatsApp(msg);
       btnPedir.hidden = false;
@@ -1291,7 +1217,7 @@ $("#pedir")?.addEventListener("click", (e) => {
     if (inpCiudad) inpCiudad.classList.toggle("envio-campo-error", faltaCiudad);
     if (inpDir) inpDir.classList.toggle("envio-campo-error", faltaDir);
     if (errorEl) {
-      errorEl.textContent = "Completa tu departamento, municipio/ciudad y dirección para calcular el envío.";
+      errorEl.textContent = "Completa tu departamento, municipio/ciudad y dirección de envío.";
       errorEl.hidden = false;
     }
     $("#datosEnvioBox")?.scrollIntoView({ behavior: "smooth", block: "center" });

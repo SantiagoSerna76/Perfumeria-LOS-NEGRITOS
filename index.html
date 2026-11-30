@@ -344,9 +344,9 @@
     <!-- Lista de artículos -->
     <ul id="items"></ul>
 
-    <!-- Datos de envío y calculadora por ubicación -->
+    <!-- Datos de envío -->
     <div class="datos-envio-box" id="datosEnvioBox" hidden>
-      <h4 class="datos-envio-titulo">📍 Dirección y cálculo de envío</h4>
+      <h4 class="datos-envio-titulo">📍 Dirección de envío</h4>
       <div class="envio-campos">
         <label class="envio-campo">
           <span>Departamento</span>
@@ -360,8 +360,6 @@
           <input type="text" id="envioCiudad" placeholder="Ej: Rionegro, Medellín, Bogotá..." autocomplete="off" aria-autocomplete="list" aria-expanded="false">
           <div class="envio-autocomplete-lista" id="envioCiudadLista" role="listbox" hidden></div>
         </div>
-
-        <div class="envio-zona-badge" id="envioZonaBadge" hidden></div>
 
         <label class="envio-campo">
           <span>Dirección de envío</span>
@@ -383,29 +381,11 @@
       </div>
       <div class="desglose-fila">
         <span id="envioLabel">Envío</span>
-        <strong id="envioMonto">Por calcular</strong>
+        <strong id="envioMonto">Por coordinar</strong>
       </div>
       <div class="desglose-total-fila">
         <span>Total a pagar:</span>
         <strong id="total">$0</strong>
-      </div>
-      <p class="desglose-envio-nota" id="totalEnvioNota" hidden></p>
-    </div>
-
-    <!-- Políticas de Envío -->
-    <div class="envio-politicas">
-      <h4 class="envio-politicas-titulo">📦 Políticas de Envío</h4>
-      <div class="envio-politica-item">
-        <div>
-          <strong>Oriente Antioqueño</strong>
-          <span class="envio-politica-detalle">Envío: <strong class="envio-precio-local">$ 5.000</strong></span>
-        </div>
-      </div>
-      <div class="envio-politica-item">
-        <div>
-          <strong>Envío Nacional</strong>
-          <span class="envio-politica-detalle">Pagas cuando llegue <em>(contraentrega)</em></span>
-        </div>
       </div>
     </div>
 
