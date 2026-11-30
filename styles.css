@@ -115,7 +115,124 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 /* Secciones */
 .seccion, .fila-categoria, .banner-molecular, .decants { scroll-margin-top: 5.5rem; }
 .seccion { padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 5vw, 4rem); }
-.buscar { width: min(100%, 380px); padding: .75rem 1rem; margin-bottom: 1rem; background: rgba(243, 235, 224, .06); color: var(--marfil); border: 1px solid var(--linea); border-radius: 2px; font: inherit; }
+.buscar { width: min(100%, 380px); padding: .75rem 1rem; margin-bottom: 0.6rem; background: rgba(243, 235, 224, .06); color: var(--marfil); border: 1px solid var(--linea); border-radius: 2px; font: inherit; }
+
+/* Filtros de búsqueda */
+.filtros-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0;
+}
+.filtro-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.filtro-grupo-olores {
+  flex-basis: 100%;
+}
+.filtro-label {
+  font-size: 0.75rem;
+  color: #a89b88;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.filtro-select {
+  background: rgba(15, 11, 22, 0.95);
+  border: 1px solid rgba(212, 175, 106, 0.3);
+  border-radius: 6px;
+  padding: 0.48rem 0.65rem;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+  min-width: 120px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.filtro-select:focus {
+  border-color: var(--oro);
+}
+.filtro-select option {
+  background: #130e1b;
+  color: #fff;
+}
+.filtro-rango {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.filtro-input-num {
+  background: rgba(15, 11, 22, 0.95);
+  border: 1px solid rgba(212, 175, 106, 0.3);
+  border-radius: 6px;
+  padding: 0.48rem 0.5rem;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+  width: 90px;
+  transition: border-color 0.2s;
+}
+.filtro-input-num:focus {
+  border-color: var(--oro);
+}
+.filtro-rango-sep {
+  color: #a89b88;
+  font-size: 0.85rem;
+}
+.filtro-olores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+.filtro-olor {
+  background: rgba(212, 175, 106, 0.06);
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  border-radius: 999px;
+  padding: 0.32rem 0.75rem;
+  color: #cfc2b2;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.filtro-olor:hover {
+  border-color: var(--oro);
+  color: var(--oro-claro);
+  background: rgba(212, 175, 106, 0.1);
+}
+.filtro-olor.activo {
+  background: var(--oro);
+  color: var(--noche);
+  border-color: var(--oro);
+  font-weight: 600;
+}
+.filtro-limpiar {
+  background: none;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 6px;
+  padding: 0.42rem 0.75rem;
+  color: #fca5a5;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  align-self: flex-end;
+}
+.filtro-limpiar:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+.filtro-limpiar[hidden] {
+  display: none;
+}
 .chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2rem; }
 .chip { display: inline-flex; align-items: center; text-decoration: none; background: none; color: var(--marfil); border: 1px solid var(--linea); border-radius: 999px; padding: .45rem 1.2rem; font-size: 0.9rem; transition: all 0.2s; }
 .chip:hover { border-color: var(--oro); color: var(--oro-claro); background: rgba(212, 175, 106, 0.08); }

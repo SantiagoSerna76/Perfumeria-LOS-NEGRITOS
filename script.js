@@ -102,6 +102,28 @@ const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes,
 let texto = "";
 let carrito = []; // { nombre, pres, precio }
 const elegida = {};
+
+// Estado de filtros
+const filtros = {
+  genero: "",
+  precioMin: 0,
+  precioMax: 0,
+  olores: new Set()
+};
+
+// Familias olfativas agrupadas por acordes del catálogo
+const FAMILIAS_OLFATIVAS = {
+  amaderado: ["amaderado", "leñoso", "oud", "conífera", "musgoso", "pachulí"],
+  dulce: ["dulce", "avainillado", "caramelo", "cacao", "chocolate", "amielado", "miel", "malvavisco", "algodón de azúcar", "lactónico"],
+  floral: ["florales", "rosas", "floral blanco", "violeta", "iris", "nardos", "tuberosa", "floral amarillo", "lavanda"],
+  fresco: ["fresco", "ozónico", "verde", "herbal", "aromático"],
+  citrico: ["cítrico", "agrios"],
+  especiado: ["cálido especiado", "fresco especiado", "picante fresco", "canela", "jengibre", "especiado suave", "anís"],
+  oriental: ["ámbar", "balsámico", "ahumado", "tabaco", "animálico", "ron", "licor", "café"],
+  frutal: ["afrutados", "frutos rojos", "cereza", "mango", "melón", "tropical", "coco", "ruibarbo"],
+  cuero: ["cuero"],
+  acuatico: ["acuático", "marino", "salado"]
+};
 let perfumeModalActual = null;
 let listaModalActual = [];
 let animandoCambioModal = false;
@@ -215,25 +237,94 @@ function tarjeta(p, idxEnFila = 0, opciones = {}) {
 }
 
 // ============ PINTAR CARRUSELES Y BÚSQUEDA ============
+function hayFiltrosActivos() {
+  return filtros.genero || filtros.precioMin > 0 || filtros.precioMax > 0 || filtros.olores.size > 0;
+}
+
+function productoPassaFiltros(p) {
+  // Género
+  if (filtros.genero) {
+    if (filtros.genero === "U") {
+      if (p.genero !== "U") return false;
+    } else {
+      if (p.genero !== filtros.genero && p.genero !== "U") return false;
+    }
+  }
+
+  // Precio (usa el precio más bajo disponible del producto)
+  const precioBase = p.pres[0]?.precio || 0;
+  if (filtros.precioMin > 0 && precioBase < filtros.precioMin) return false;
+  if (filtros.precioMax > 0 && precioBase > filtros.precioMax) return false;
+
+  // Familias olfativas
+  if (filtros.olores.size > 0) {
+    const acordesProd = (p.acordes || []).map(a => a.toLowerCase());
+    let coincide = false;
+    for (const fam of filtros.olores) {
+      const acordesFamilia = FAMILIAS_OLFATIVAS[fam] || [];
+      if (acordesFamilia.some(ac => acordesProd.includes(ac))) {
+        coincide = true;
+        break;
+      }
+    }
+    if (!coincide) return false;
+  }
+
+  return true;
+}
+
 function pintarBusqueda() {
   const q = texto.trim().toLowerCase();
   const contBusqueda = $("#busqueda-resultados");
-  if (q.length > 0) {
+  const tieneTexto = q.length > 0;
+  const tieneFiltros = hayFiltrosActivos();
+
+  if (tieneTexto || tieneFiltros) {
     if (contBusqueda) contBusqueda.hidden = false;
-    const coincidencias = productos.filter((p) =>
-      (p.marca + " " + p.nombre).toLowerCase().includes(q)
-    );
+
+    let coincidencias = productos;
+
+    // Filtro de texto
+    if (tieneTexto) {
+      coincidencias = coincidencias.filter((p) =>
+        (p.marca + " " + p.nombre).toLowerCase().includes(q)
+      );
+    }
+
+    // Aplicar filtros
+    if (tieneFiltros) {
+      coincidencias = coincidencias.filter(productoPassaFiltros);
+    }
+
+    // Ordenar por precio
+    coincidencias.sort((a, b) => (a.pres[0]?.precio || 0) - (b.pres[0]?.precio || 0));
+
     const conteo = $("#busqueda-conteo");
     if (conteo) {
+      const partes = [];
+      if (tieneTexto) partes.push(`"${esc(texto)}"`);
+      if (filtros.genero) {
+        const nombres = { H: "Caballero", D: "Dama", U: "Unisex" };
+        partes.push(nombres[filtros.genero] || filtros.genero);
+      }
+      if (filtros.olores.size > 0) partes.push([...filtros.olores].join(", "));
+      if (filtros.precioMin > 0 || filtros.precioMax > 0) {
+        const rango = filtros.precioMin > 0 && filtros.precioMax > 0
+          ? `${cop(filtros.precioMin)} - ${cop(filtros.precioMax)}`
+          : filtros.precioMin > 0 ? `desde ${cop(filtros.precioMin)}` : `hasta ${cop(filtros.precioMax)}`;
+        partes.push(rango);
+      }
+      const desc = partes.length ? ` para ${partes.join(" · ")}` : "";
+
       conteo.textContent = coincidencias.length
-        ? `${coincidencias.length} perfume${coincidencias.length > 1 ? "s" : ""} encontrado${coincidencias.length > 1 ? "s" : ""} para "${esc(texto)}":`
-        : `No encontramos perfumes que coincidan con "${esc(texto)}".`;
+        ? `${coincidencias.length} perfume${coincidencias.length > 1 ? "s" : ""} encontrado${coincidencias.length > 1 ? "s" : ""}${desc}:`
+        : `No encontramos perfumes${desc}.`;
     }
     const grillaB = $("#grilla-busqueda");
     if (grillaB) {
       grillaB.innerHTML = coincidencias.length
         ? coincidencias.map((p, i) => tarjeta(p, i, { eagerCount: 12 })).join("")
-        : '<p class="vacio">Intenta buscando por otra marca o nombre.</p>';
+        : '<p class="vacio">Intenta ajustando los filtros o buscando otra marca.</p>';
     }
   } else {
     if (contBusqueda) contBusqueda.hidden = true;
@@ -725,6 +816,74 @@ $("#buscar").addEventListener("input", (e) => {
     pintarBusqueda();
   }, 120);
 });
+
+// ============ FILTROS DE BÚSQUEDA ============
+function actualizarBotonLimpiar() {
+  const btn = $("#filtroLimpiar");
+  if (btn) btn.hidden = !hayFiltrosActivos();
+}
+
+// Filtro de género
+const filtroGeneroEl = $("#filtroGenero");
+if (filtroGeneroEl) {
+  filtroGeneroEl.addEventListener("change", () => {
+    filtros.genero = filtroGeneroEl.value;
+    actualizarBotonLimpiar();
+    pintarBusqueda();
+  });
+}
+
+// Filtro de precio
+const filtroPrecioMinEl = $("#filtroPrecioMin");
+const filtroPrecioMaxEl = $("#filtroPrecioMax");
+let precioDebounce = null;
+function actualizarFiltroPrecio() {
+  clearTimeout(precioDebounce);
+  precioDebounce = setTimeout(() => {
+    filtros.precioMin = parseInt(filtroPrecioMinEl?.value) || 0;
+    filtros.precioMax = parseInt(filtroPrecioMaxEl?.value) || 0;
+    actualizarBotonLimpiar();
+    pintarBusqueda();
+  }, 300);
+}
+if (filtroPrecioMinEl) filtroPrecioMinEl.addEventListener("input", actualizarFiltroPrecio);
+if (filtroPrecioMaxEl) filtroPrecioMaxEl.addEventListener("input", actualizarFiltroPrecio);
+
+// Filtro de familias olfativas (toggle)
+const filtroOloresEl = $("#filtroOlores");
+if (filtroOloresEl) {
+  filtroOloresEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".filtro-olor");
+    if (!btn) return;
+    const fam = btn.dataset.familia;
+    if (filtros.olores.has(fam)) {
+      filtros.olores.delete(fam);
+      btn.classList.remove("activo");
+    } else {
+      filtros.olores.add(fam);
+      btn.classList.add("activo");
+    }
+    actualizarBotonLimpiar();
+    pintarBusqueda();
+  });
+}
+
+// Limpiar todos los filtros
+const filtroLimpiarEl = $("#filtroLimpiar");
+if (filtroLimpiarEl) {
+  filtroLimpiarEl.addEventListener("click", () => {
+    filtros.genero = "";
+    filtros.precioMin = 0;
+    filtros.precioMax = 0;
+    filtros.olores.clear();
+    if (filtroGeneroEl) filtroGeneroEl.value = "";
+    if (filtroPrecioMinEl) filtroPrecioMinEl.value = "";
+    if (filtroPrecioMaxEl) filtroPrecioMaxEl.value = "";
+    document.querySelectorAll(".filtro-olor.activo").forEach(b => b.classList.remove("activo"));
+    actualizarBotonLimpiar();
+    pintarBusqueda();
+  });
+}
 
 // ============ LÓGICA COMERCIAL: CÁLCULO DE TOTALES ============
 function calcularPromociones() {
