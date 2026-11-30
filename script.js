@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261130_v54";
+const ASSETS_VER = "20261130_v55";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",

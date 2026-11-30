@@ -1941,12 +1941,18 @@ body::before, body::after { display: none !important; }
     width: 100%;
     flex-direction: row;
     align-items: center;
-    gap: .25rem;
+    justify-content: center;
+    gap: .35rem;
   }
   .col-11 .rotulo-pres {
     height: auto;
     font-size: .52rem;
     letter-spacing: .04em;
+  }
+  .col-11 .talla-11 {
+    flex: 0 0 auto;
+    min-width: 2.3rem;
+    padding: .22rem .65rem;
   }
   .col-decants {
     width: 100%;
