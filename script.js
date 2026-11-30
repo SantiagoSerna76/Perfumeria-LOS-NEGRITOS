@@ -726,7 +726,7 @@ $("#buscar").addEventListener("input", (e) => {
   }, 120);
 });
 
-// ============ LÓGICA COMERCIAL: CÁLCULO DE PROMOCIONES Y DESCUENTOS ============
+// ============ LÓGICA COMERCIAL: CÁLCULO DE TOTALES ============
 function calcularPromociones() {
   const n = carrito.length;
   if (!n) {
@@ -735,7 +735,6 @@ function calcularPromociones() {
       descuentoCombo: 0,
       motivoCombo: "",
       totalDescuento: 0,
-      envioGratis: false,
       totalFinal: 0,
       frascos: 0,
       decants: 0
@@ -746,42 +745,12 @@ function calcularPromociones() {
   const frascos = carrito.filter(it => it.tipo === "frasco" || (it.pres && it.pres.includes("1.1"))).length;
   const decants = carrito.filter(it => it.tipo === "decant" || (it.pres && it.pres.includes("Decant"))).length;
 
-  let descuentoCombo = 0;
-  let motivoCombo = "";
-
-  // 1. Promociones por Frascos 1.1
-  if (frascos >= 3) {
-    descuentoCombo = 35000;
-    motivoCombo = "Combo Trío Élite (-$35.000)";
-  } else if (frascos === 2) {
-    descuentoCombo = 15000;
-    motivoCombo = "Combo Dúo Lujo (-$15.000)";
-  } else if (frascos === 1 && decants >= 1) {
-    descuentoCombo = 10000;
-    motivoCombo = "Combo Tocador + Bolsillo (-$10.000)";
-  }
-
-  // 2. Promociones por Decants (Trío Decants)
-  if (decants >= 3 && frascos === 0) {
-    descuentoCombo = 10000;
-    motivoCombo = "Combo Trío Decants (-$10.000)";
-  } else if (decants >= 3 && frascos >= 2) {
-    descuentoCombo += 10000;
-    motivoCombo += " + Trío Decants (-$10.000)";
-  }
-
-  // Cuidar el margen comercial (tope máximo acumulado)
-  const maxDescuentoPermitido = Math.max(0, Math.min(subtotal - 30000, 45000));
-  const totalDescuento = Math.min(descuentoCombo, maxDescuentoPermitido);
-
-  const totalFinal = Math.max(0, subtotal - totalDescuento);
-
   return {
     subtotal,
-    descuentoCombo,
-    motivoCombo,
-    totalDescuento,
-    totalFinal,
+    descuentoCombo: 0,
+    motivoCombo: "",
+    totalDescuento: 0,
+    totalFinal: subtotal,
     frascos,
     decants
   };
@@ -1086,7 +1055,6 @@ function pintarCarrito() {
       <button class="cart-item-quitar" data-quitar="${i}" title="Eliminar del carrito" aria-label="Quitar">✕</button>
     </li>`).join("") : `<li class="carrito-vacio">
       <span>Tu carrito está vacío.</span>
-      <small style="display:block; margin-top:0.4rem; color:#a89b88;">Aprovecha los descuentos por combos llevando 2 o más fragancias.</small>
     </li>`;
   }
 
@@ -1094,49 +1062,9 @@ function pintarCarrito() {
   const datosEnvioBox = $("#datosEnvioBox");
   if (datosEnvioBox) datosEnvioBox.hidden = n === 0;
 
-  // 2. Barra de meta (Combos de ahorro)
-  const metaRelleno = $("#metaProgresoRelleno");
-  const metaTexto = $("#metaTexto");
-  if (metaRelleno && metaTexto) {
-    if (n === 0) {
-      metaRelleno.style.width = "0%";
-      metaTexto.innerHTML = `Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> en tu combo ✨`;
-    } else if (promo.frascos >= 3) {
-      metaRelleno.style.width = "100%";
-      metaTexto.innerHTML = `🎉 <strong>¡Combo Trío Élite activado!</strong> Ahorras <strong>$35.000</strong>`;
-    } else if (promo.frascos === 2) {
-      metaRelleno.style.width = "100%";
-      metaTexto.innerHTML = `🎉 <strong>¡Combo Dúo activado!</strong> Ahorras <strong>$15.000</strong>`;
-    } else if (promo.descuentoCombo > 0) {
-      metaRelleno.style.width = "100%";
-      metaTexto.innerHTML = `🎉 <strong>¡${esc(promo.motivoCombo)} activado!</strong>`;
-    } else if (promo.frascos === 1) {
-      metaRelleno.style.width = "50%";
-      metaTexto.innerHTML = `Agrega <strong>1 decant</strong> (-$10.000) u <strong>otro frasco</strong> (-$15.000) para activar combo ✨`;
-    } else {
-      const pct = Math.min(85, Math.max(25, Math.round((promo.decants / 3) * 100)));
-      metaRelleno.style.width = pct + "%";
-      metaTexto.innerHTML = `Agrega <strong>1 frasco</strong> (-$10.000) o completa <strong>3 decants</strong> (-$10.000) ✨`;
-    }
-  }
-
-  // 3. Desglose de totales
+  // 2. Desglose de totales
   const subtotalEl = $("#subtotalMonto");
   if (subtotalEl) subtotalEl.textContent = cop(promo.subtotal);
-
-  // Fila descuento combo
-  const filaCombo = $("#filaDescuentoCombo");
-  const labelCombo = $("#labelDescuentoCombo");
-  const montoCombo = $("#montoDescuentoCombo");
-  if (filaCombo && labelCombo && montoCombo) {
-    if (promo.descuentoCombo > 0) {
-      filaCombo.hidden = false;
-      labelCombo.textContent = promo.motivoCombo;
-      montoCombo.textContent = `-${cop(promo.descuentoCombo)}`;
-    } else {
-      filaCombo.hidden = true;
-    }
-  }
 
   // Envío (se coordina por WhatsApp)
   const envioLabel = $("#envioLabel");
@@ -1171,15 +1099,8 @@ function pintarCarrito() {
       msg += "*Productos:*\n";
       msg += carrito.map((it, idx) => `${idx + 1}. ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n");
       msg += `\n\n------------\n`;
-      msg += `Subtotal: ${cop(promo.subtotal)}\n`;
-      if (promo.descuentoCombo > 0) {
-        msg += `${promo.motivoCombo}: -${cop(promo.descuentoCombo)}\n`;
-      }
-      if (promo.totalDescuento > 0) {
-        msg += `Ahorro total: ${cop(promo.totalDescuento)}\n`;
-      }
+      msg += `*TOTAL PRODUCTOS: ${cop(promo.subtotal)}*\n`;
       msg += `Envío: Por coordinar según destino\n`;
-      msg += `*TOTAL PRODUCTOS: ${cop(promo.totalFinal)}*\n`;
       msg += `------------\n\n`;
       msg += `*Datos de entrega:*\n`;
       msg += `- Departamento: ${deptoTexto}\n`;
