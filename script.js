@@ -53,9 +53,9 @@ const GANANCIA_DECANTS = {
   "100 ml": 25000
 };
 
-// Reglas Comerciales de Descuentos
+// Reglas Comerciales de Descuentos (sin envío gratis nacional para proteger márgenes)
 const PROMOS_CONFIG = {
-  ENVIO_GRATIS_MIN: 180000
+  DESCUENTO_MAX_COMBO: 45000
 };
 
 const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes, agotado], i) => {
@@ -775,18 +775,338 @@ function calcularPromociones() {
   const totalDescuento = Math.min(descuentoCombo, maxDescuentoPermitido);
 
   const totalFinal = Math.max(0, subtotal - totalDescuento);
-  const envioGratis = totalFinal >= PROMOS_CONFIG.ENVIO_GRATIS_MIN || frascos >= 2;
 
   return {
     subtotal,
     descuentoCombo,
     motivoCombo,
     totalDescuento,
-    envioGratis,
     totalFinal,
     frascos,
     decants
   };
+}
+
+// ============ UBICACIÓN Y CÁLCULO DE ENVÍO (ORIENTE ANTIOQUEÑO vs NACIONAL) ============
+const envioEstado = {
+  departamento: "",
+  ciudad: "",
+  direccion: ""
+};
+
+function normalizarUbicacion(txt) {
+  return (txt || "")
+    .toString()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const ALIAS_ORIENTE = {
+  "carmen de viboral": "El Carmen de Viboral",
+  "el carmen": "El Carmen de Viboral",
+  "retiro": "El Retiro",
+  "penol": "El Peñol",
+  "santuario": "El Santuario",
+  "san vicente": "San Vicente Ferrer",
+  "la ceja del tambo": "La Ceja"
+};
+
+function obtenerCatalogoUbicaciones() {
+  if (typeof COLOMBIA_UBICACIONES === "undefined") return [];
+  const lista = [];
+  Object.entries(COLOMBIA_UBICACIONES).forEach(([departamento, municipios]) => {
+    municipios.forEach((municipio) => {
+      lista.push({
+        municipio,
+        departamento,
+        normMuni: normalizarUbicacion(municipio),
+        normDepto: normalizarUbicacion(departamento),
+        oriente: esOrienteAntioqueno(departamento, municipio)
+      });
+    });
+  });
+  return lista;
+}
+
+function esOrienteAntioqueno(departamento, ciudad) {
+  const normDepto = normalizarUbicacion(departamento);
+  if (normDepto && normDepto !== "antioquia") return false;
+  const normCiudad = normalizarUbicacion(ciudad);
+  if (!normCiudad) return false;
+  if (typeof ORIENTE_ANTIOQUENO_MUNICIPIOS === "undefined") return false;
+
+  const aliasResuelto = ALIAS_ORIENTE[normCiudad] ? normalizarUbicacion(ALIAS_ORIENTE[normCiudad]) : normCiudad;
+  return ORIENTE_ANTIOQUENO_MUNICIPIOS.some((m) => normalizarUbicacion(m) === aliasResuelto);
+}
+
+function calcularEnvio() {
+  const depto = envioEstado.departamento.trim();
+  const ciudad = envioEstado.ciudad.trim();
+
+  if (!depto || !ciudad) {
+    return {
+      definido: false,
+      esLocal: false,
+      costo: 0,
+      etiqueta: "Envío",
+      textoValor: "Por calcular",
+      notaTotal: ""
+    };
+  }
+
+  if (esOrienteAntioqueno(depto, ciudad)) {
+    const tarifa = typeof TARIFA_ORIENTE_ANTIOQUENO === "number" ? TARIFA_ORIENTE_ANTIOQUENO : 5000;
+    return {
+      definido: true,
+      esLocal: true,
+      costo: tarifa,
+      etiqueta: "Envío Oriente Antioqueño",
+      textoValor: cop(tarifa),
+      notaTotal: `Incluye domicilio local (${cop(tarifa)}) en ${ciudad}`
+    };
+  }
+
+  return {
+    definido: true,
+    esLocal: false,
+    costo: 0,
+    etiqueta: "Envío Nacional",
+    textoValor: "Contraentrega",
+    notaTotal: `Pagas el envío al recibir en ${ciudad}, ${depto}`
+  };
+}
+
+function actualizarZonaBadge() {
+  const badge = $("#envioZonaBadge");
+  if (!badge) return;
+  const envio = calcularEnvio();
+
+  if (!envio.definido) {
+    badge.hidden = true;
+    badge.className = "envio-zona-badge";
+    badge.textContent = "";
+    return;
+  }
+
+  badge.hidden = false;
+  if (envio.esLocal) {
+    badge.className = "envio-zona-badge local";
+    badge.innerHTML = `🏘️ <strong>Oriente Antioqueño</strong> · Domicilio fijo: <strong>${cop(envio.costo)}</strong>`;
+  } else {
+    badge.className = "envio-zona-badge nacional";
+    badge.innerHTML = `🚚 <strong>Envío Nacional</strong> · Pagas el envío al llegar <em>(contraentrega)</em>`;
+  }
+}
+
+function inicializarSelectorEnvio() {
+  const selDepto = $("#envioDepartamento");
+  const inpCiudad = $("#envioCiudad");
+  const listaEl = $("#envioCiudadLista");
+  const inpDir = $("#envioDireccion");
+  const errorEl = $("#envioError");
+  if (!selDepto || !inpCiudad || !listaEl || !inpDir) return;
+
+  if (typeof COLOMBIA_UBICACIONES !== "undefined") {
+    const deptos = Object.keys(COLOMBIA_UBICACIONES).sort((a, b) => a.localeCompare(b, "es"));
+    deptos.forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      selDepto.appendChild(opt);
+    });
+  }
+
+  const catalogoUbicaciones = obtenerCatalogoUbicaciones();
+  let indiceActivo = -1;
+  let sugerenciasActuales = [];
+
+  const limpiarError = () => {
+    if (errorEl) errorEl.hidden = true;
+    selDepto.classList.remove("envio-campo-error");
+    inpCiudad.classList.remove("envio-campo-error");
+    inpDir.classList.remove("envio-campo-error");
+  };
+
+  const cerrarLista = () => {
+    listaEl.hidden = true;
+    inpCiudad.setAttribute("aria-expanded", "false");
+    indiceActivo = -1;
+  };
+
+  const aplicarUbicacion = (departamento, municipio) => {
+    envioEstado.departamento = departamento;
+    envioEstado.ciudad = municipio;
+    selDepto.value = departamento;
+    inpCiudad.value = municipio;
+    cerrarLista();
+    limpiarError();
+    actualizarZonaBadge();
+    pintarCarrito();
+  };
+
+  const buscarSugerencias = (queryRaw) => {
+    const q = normalizarUbicacion(queryRaw);
+    const deptoSel = selDepto.value;
+    const normDeptoSel = normalizarUbicacion(deptoSel);
+
+    let pool = normDeptoSel
+      ? catalogoUbicaciones.filter((u) => u.normDepto === normDeptoSel)
+      : catalogoUbicaciones;
+
+    if (!q) {
+      return pool.slice(0, 12);
+    }
+
+    const qAlias = ALIAS_ORIENTE[q] ? normalizarUbicacion(ALIAS_ORIENTE[q]) : q;
+    const exactas = [];
+    const prefijo = [];
+    const contiene = [];
+
+    pool.forEach((item) => {
+      const m = item.normMuni;
+      const combo = `${m} ${item.normDepto}`;
+      if (m === q || m === qAlias) {
+        exactas.push(item);
+      } else if (m.startsWith(q) || m.startsWith(qAlias)) {
+        prefijo.push(item);
+      } else if (m.includes(q) || combo.includes(q)) {
+        contiene.push(item);
+      }
+    });
+
+    const resultados = [...exactas, ...prefijo, ...contiene].slice(0, 10);
+    const yaExisteExacta = resultados.some((r) => r.normMuni === q && (!normDeptoSel || r.normDepto === normDeptoSel));
+    if (!yaExisteExacta && queryRaw.trim().length >= 2 && deptoSel) {
+      resultados.push({
+        municipio: queryRaw.trim(),
+        departamento: deptoSel,
+        oriente: esOrienteAntioqueno(deptoSel, queryRaw.trim()),
+        personalizada: true
+      });
+    }
+    return resultados;
+  };
+
+  const renderLista = () => {
+    sugerenciasActuales = buscarSugerencias(inpCiudad.value);
+    indiceActivo = -1;
+
+    if (!sugerenciasActuales.length) {
+      listaEl.innerHTML = `<div class="envio-opcion"><div><span class="envio-opcion-nombre">Selecciona primero el departamento para usar un municipio personalizado</span></div></div>`;
+      listaEl.hidden = false;
+      inpCiudad.setAttribute("aria-expanded", "true");
+      return;
+    }
+
+    listaEl.innerHTML = sugerenciasActuales.map((item, idx) => `
+      <button type="button" class="envio-opcion" data-idx="${idx}" role="option">
+        <div>
+          <span class="envio-opcion-nombre">${item.personalizada ? `Usar "<strong>${esc(item.municipio)}</strong>"` : `<strong>${esc(item.municipio)}</strong>`}</span>
+          <span class="envio-opcion-depto">${esc(item.departamento)}</span>
+        </div>
+        <span class="envio-opcion-tag ${item.oriente ? "local" : "nacional"}">${item.oriente ? "$5.000" : "Contraentrega"}</span>
+      </button>
+    `).join("");
+
+    listaEl.hidden = false;
+    inpCiudad.setAttribute("aria-expanded", "true");
+  };
+
+  selDepto.addEventListener("change", () => {
+    envioEstado.departamento = selDepto.value;
+    limpiarError();
+    if (selDepto.value === "Bogotá D.C.") {
+      aplicarUbicacion("Bogotá D.C.", "Bogotá D.C.");
+      return;
+    }
+    if (inpCiudad.value.trim()) {
+      envioEstado.ciudad = inpCiudad.value.trim();
+    }
+    actualizarZonaBadge();
+    pintarCarrito();
+    if (document.activeElement === selDepto && selDepto.value) {
+      inpCiudad.focus();
+      renderLista();
+    }
+  });
+
+  inpCiudad.addEventListener("focus", () => {
+    if (selDepto.value || inpCiudad.value.trim().length >= 1) {
+      renderLista();
+    }
+  });
+
+  inpCiudad.addEventListener("input", () => {
+    limpiarError();
+    const val = inpCiudad.value.trim();
+    envioEstado.ciudad = val;
+
+    // Si hay una coincidencia exacta única dentro del departamento (o en todo el país), actualizar cálculo al instante
+    const normVal = normalizarUbicacion(val);
+    const normResuelto = ALIAS_ORIENTE[normVal] ? normalizarUbicacion(ALIAS_ORIENTE[normVal]) : normVal;
+    const normDepto = normalizarUbicacion(selDepto.value);
+    const coincidenciasExactas = catalogoUbicaciones.filter((u) =>
+      u.normMuni === normResuelto && (!normDepto || u.normDepto === normDepto)
+    );
+    if (coincidenciasExactas.length === 1) {
+      envioEstado.departamento = coincidenciasExactas[0].departamento;
+      envioEstado.ciudad = coincidenciasExactas[0].municipio;
+      selDepto.value = coincidenciasExactas[0].departamento;
+    }
+
+    renderLista();
+    actualizarZonaBadge();
+    pintarCarrito();
+  });
+
+  inpCiudad.addEventListener("keydown", (e) => {
+    if (listaEl.hidden || !sugerenciasActuales.length) return;
+    const opciones = listaEl.querySelectorAll(".envio-opcion[data-idx]");
+    if (!opciones.length) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      indiceActivo = (indiceActivo + 1) % opciones.length;
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      indiceActivo = (indiceActivo - 1 + opciones.length) % opciones.length;
+    } else if (e.key === "Enter" && indiceActivo >= 0) {
+      e.preventDefault();
+      const sel = sugerenciasActuales[indiceActivo];
+      if (sel) aplicarUbicacion(sel.departamento, sel.municipio);
+      return;
+    } else if (e.key === "Escape") {
+      cerrarLista();
+      return;
+    } else {
+      return;
+    }
+
+    opciones.forEach((el, i) => el.classList.toggle("activa", i === indiceActivo));
+  });
+
+  listaEl.addEventListener("mousedown", (e) => {
+    const btn = e.target.closest(".envio-opcion[data-idx]");
+    if (!btn) return;
+    e.preventDefault();
+    const sel = sugerenciasActuales[+btn.dataset.idx];
+    if (sel) aplicarUbicacion(sel.departamento, sel.municipio);
+  });
+
+  inpDir.addEventListener("input", () => {
+    limpiarError();
+    envioEstado.direccion = inpDir.value;
+    pintarCarrito();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".envio-autocomplete-wrap")) {
+      cerrarLista();
+    }
+  });
 }
 
 // ============ RENDERIZADO DEL CARRITO ============
@@ -796,6 +1116,7 @@ function pintarCarrito() {
   if (contador) contador.textContent = n;
 
   const promo = calcularPromociones();
+  const envio = calcularEnvio();
 
   // 1. Lista de items
   const itemsEl = $("#items");
@@ -813,27 +1134,33 @@ function pintarCarrito() {
     </li>`;
   }
 
-  // 2. Barra de meta (Envío gratis & combos)
+  // Mostrar formulario de envío solo cuando hay productos
+  const datosEnvioBox = $("#datosEnvioBox");
+  if (datosEnvioBox) datosEnvioBox.hidden = n === 0;
+
+  // 2. Barra de meta (Combos de ahorro)
   const metaRelleno = $("#metaProgresoRelleno");
   const metaTexto = $("#metaTexto");
   if (metaRelleno && metaTexto) {
     if (n === 0) {
       metaRelleno.style.width = "0%";
-      metaTexto.innerHTML = `Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> + Envío Gratis 🚚`;
+      metaTexto.innerHTML = `Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> en tu combo ✨`;
     } else if (promo.frascos >= 3) {
       metaRelleno.style.width = "100%";
-      metaTexto.innerHTML = `🎉 <strong>¡Combo Trío Élite activado!</strong> -$35.000 OFF y Envío Prioritario Gratis`;
+      metaTexto.innerHTML = `🎉 <strong>¡Combo Trío Élite activado!</strong> Ahorras <strong>$35.000</strong>`;
     } else if (promo.frascos === 2) {
       metaRelleno.style.width = "100%";
-      metaTexto.innerHTML = `🎉 <strong>¡Combo Dúo activado!</strong> Ahorras $15.000 y tienes Envío Gratis`;
-    } else if (promo.envioGratis) {
+      metaTexto.innerHTML = `🎉 <strong>¡Combo Dúo activado!</strong> Ahorras <strong>$15.000</strong>`;
+    } else if (promo.descuentoCombo > 0) {
       metaRelleno.style.width = "100%";
-      metaTexto.innerHTML = `🎉 <strong>¡Envío Gratis Desbloqueado!</strong> A toda Colombia 🚚`;
+      metaTexto.innerHTML = `🎉 <strong>¡${esc(promo.motivoCombo)} activado!</strong>`;
+    } else if (promo.frascos === 1) {
+      metaRelleno.style.width = "50%";
+      metaTexto.innerHTML = `Agrega <strong>1 decant</strong> (-$10.000) u <strong>otro frasco</strong> (-$15.000) para activar combo ✨`;
     } else {
-      const falta = PROMOS_CONFIG.ENVIO_GRATIS_MIN - promo.totalFinal;
-      const pct = Math.min(100, Math.max(12, Math.round((promo.totalFinal / PROMOS_CONFIG.ENVIO_GRATIS_MIN) * 100)));
+      const pct = Math.min(85, Math.max(25, Math.round((promo.decants / 3) * 100)));
       metaRelleno.style.width = pct + "%";
-      metaTexto.innerHTML = `Faltan <strong>${cop(falta)}</strong> para <strong>ENVÍO GRATIS</strong> (o agrega otro frasco)`;
+      metaTexto.innerHTML = `Agrega <strong>1 frasco</strong> (-$10.000) o completa <strong>3 decants</strong> (-$10.000) ✨`;
     }
   }
 
@@ -855,24 +1182,40 @@ function pintarCarrito() {
     }
   }
 
-  // Envío
+  // Envío calculado según ubicación
+  const envioLabel = $("#envioLabel");
   const envioMonto = $("#envioMonto");
-  if (envioMonto) {
+  if (envioLabel && envioMonto) {
+    envioLabel.textContent = n > 0 && envio.definido ? envio.etiqueta : "Envío";
     if (n === 0) {
       envioMonto.textContent = "Por calcular";
       envioMonto.className = "";
-    } else if (promo.envioGratis) {
-      envioMonto.textContent = "¡GRATIS!";
+    } else if (!envio.definido) {
+      envioMonto.textContent = "Selecciona municipio";
+      envioMonto.className = "";
+    } else if (envio.esLocal) {
+      envioMonto.textContent = envio.textoValor;
       envioMonto.className = "envio-gratis-txt";
     } else {
-      envioMonto.textContent = "Tarifa estándar";
-      envioMonto.className = "";
+      envioMonto.textContent = envio.textoValor;
+      envioMonto.className = "envio-contraentrega-txt";
     }
   }
 
-  // Total
+  // Total (incluye $5.000 si es Oriente Antioqueño)
+  const totalConEnvio = n > 0 ? promo.totalFinal + envio.costo : 0;
   const totalEl = $("#total");
-  if (totalEl) totalEl.textContent = cop(promo.totalFinal);
+  if (totalEl) totalEl.textContent = cop(totalConEnvio);
+
+  const totalEnvioNota = $("#totalEnvioNota");
+  if (totalEnvioNota) {
+    if (n > 0 && envio.definido) {
+      totalEnvioNota.textContent = envio.notaTotal;
+      totalEnvioNota.hidden = false;
+    } else {
+      totalEnvioNota.hidden = true;
+    }
+  }
 
   // Callout de ahorro
   const calloutAhorro = $("#ahorroCallout");
@@ -889,15 +1232,24 @@ function pintarCarrito() {
   // Nota mayorista
   const notaEl = $("#nota");
   if (notaEl) {
-    notaEl.textContent = (promo.frascos >= 4 || n >= 5) 
+    notaEl.textContent = (promo.frascos >= 4 || n >= 5)
       ? "✦ ¿Compras al por mayor para negocio? Escríbenos por WhatsApp y te damos lista especial de distribuidor."
       : "";
   }
 
-  // Botón de WhatsApp con mensaje comercial limpio y compatible en móviles
+  // Botón de WhatsApp con cálculo de envío y datos de entrega incluidos
   const btnPedir = $("#pedir");
   if (btnPedir) {
     if (n > 0) {
+      const ciudadTexto = envioEstado.ciudad.trim() || "(Por definir)";
+      const deptoTexto = envioEstado.departamento.trim() || "(Por definir)";
+      const dirTexto = envioEstado.direccion.trim() || "(Por definir)";
+      const envioResumen = !envio.definido
+        ? "Por calcular"
+        : envio.esLocal
+          ? `${cop(envio.costo)} (Oriente Antioqueño)`
+          : "Contraentrega (el cliente paga al recibir)";
+
       let msg = "Hola, quisiera confirmar el siguiente pedido en L-air:\n\n";
       msg += "*Productos:*\n";
       msg += carrito.map((it, idx) => `${idx + 1}. ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n");
@@ -909,11 +1261,16 @@ function pintarCarrito() {
       if (promo.totalDescuento > 0) {
         msg += `Ahorro total: ${cop(promo.totalDescuento)}\n`;
       }
-      msg += `Envío: ${promo.envioGratis ? "GRATIS a nivel nacional" : "Por coordinar"}\n`;
-      msg += `*TOTAL A PAGAR: ${cop(promo.totalFinal)}*\n`;
-      msg += `------------\n\n`;
+      msg += `Envío: ${envioResumen}\n`;
+      msg += `*TOTAL A PAGAR: ${cop(totalConEnvio)}*`;
+      if (envio.definido && !envio.esLocal) {
+        msg += ` (+ envío contraentrega)`;
+      }
+      msg += `\n------------\n\n`;
       msg += `*Datos de entrega:*\n`;
-      msg += `- Ciudad y dirección:\n`;
+      msg += `- Departamento: ${deptoTexto}\n`;
+      msg += `- Ciudad / Municipio: ${ciudadTexto}\n`;
+      msg += `- Dirección: ${dirTexto}\n`;
       msg += `- Nombre completo:\n`;
       msg += `- Teléfono:\n\n`;
       msg += `¿Me confirman disponibilidad y datos para pago por Nequi o Bancolombia?`;
@@ -929,6 +1286,32 @@ function pintarCarrito() {
 
 $("#abrirCarrito").addEventListener("click", () => ($("#panel").hidden = false));
 $("#cerrarCarrito").addEventListener("click", () => ($("#panel").hidden = true));
+$("#pedir")?.addEventListener("click", (e) => {
+  if (!carrito.length) return;
+  const selDepto = $("#envioDepartamento");
+  const inpCiudad = $("#envioCiudad");
+  const inpDir = $("#envioDireccion");
+  const errorEl = $("#envioError");
+
+  const faltaDepto = !envioEstado.departamento.trim();
+  const faltaCiudad = !envioEstado.ciudad.trim();
+  const faltaDir = !envioEstado.direccion.trim();
+
+  if (faltaDepto || faltaCiudad || faltaDir) {
+    e.preventDefault();
+    if (selDepto) selDepto.classList.toggle("envio-campo-error", faltaDepto);
+    if (inpCiudad) inpCiudad.classList.toggle("envio-campo-error", faltaCiudad);
+    if (inpDir) inpDir.classList.toggle("envio-campo-error", faltaDir);
+    if (errorEl) {
+      errorEl.textContent = "Completa tu departamento, municipio/ciudad y dirección para calcular el envío.";
+      errorEl.hidden = false;
+    }
+    $("#datosEnvioBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (faltaDepto && selDepto) selDepto.focus();
+    else if (faltaCiudad && inpCiudad) inpCiudad.focus();
+    else if (faltaDir && inpDir) inpDir.focus();
+  }
+});
 $("#items").addEventListener("click", (e) => {
   const q = e.target.closest("[data-quitar]");
   if (q) {
@@ -1101,6 +1484,7 @@ function activarPrecargaCarruseles() {
 
 pintar();
 activarPrecargaCarruseles();
+inicializarSelectorEnvio();
 pintarCarrito();
 inicializarLinksWhatsApp();
 

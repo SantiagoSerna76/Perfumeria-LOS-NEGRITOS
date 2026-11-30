@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130_v57">
+  <link rel="stylesheet" href="styles.css?v=20261130_v58">
 </head>
 <body>
   <canvas id="nebulosa" aria-hidden="true"></canvas>
@@ -333,16 +333,43 @@
       <button id="cerrarCarrito" aria-label="Cerrar carrito">✕</button>
     </div>
 
-    <!-- Barra de progreso hacia Envío Gratis y Combos -->
+    <!-- Barra de progreso hacia Combos de Ahorro -->
     <div class="carrito-meta-box" id="carritoMetaBox">
       <div class="meta-progreso-barra">
         <div class="meta-progreso-relleno" id="metaProgresoRelleno" style="width: 0%;"></div>
       </div>
-      <p class="meta-texto" id="metaTexto">Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> + Envío Gratis 🚚</p>
+      <p class="meta-texto" id="metaTexto">Lleva <strong>2 frascos</strong> y ahorra <strong>$15.000</strong> en tu combo ✨</p>
     </div>
 
     <!-- Lista de artículos -->
     <ul id="items"></ul>
+
+    <!-- Datos de envío y calculadora por ubicación -->
+    <div class="datos-envio-box" id="datosEnvioBox" hidden>
+      <h4 class="datos-envio-titulo">📍 Dirección y cálculo de envío</h4>
+      <div class="envio-campos">
+        <label class="envio-campo">
+          <span>Departamento</span>
+          <select id="envioDepartamento" aria-label="Departamento de envío">
+            <option value="">Selecciona departamento...</option>
+          </select>
+        </label>
+
+        <div class="envio-campo envio-autocomplete-wrap">
+          <label for="envioCiudad">Ciudad o Municipio</label>
+          <input type="text" id="envioCiudad" placeholder="Ej: Rionegro, Medellín, Bogotá..." autocomplete="off" aria-autocomplete="list" aria-expanded="false">
+          <div class="envio-autocomplete-lista" id="envioCiudadLista" role="listbox" hidden></div>
+        </div>
+
+        <div class="envio-zona-badge" id="envioZonaBadge" hidden></div>
+
+        <label class="envio-campo">
+          <span>Dirección de envío</span>
+          <input type="text" id="envioDireccion" placeholder="Ej: Calle 45 # 23-10, Barrio El Porvenir" autocomplete="street-address">
+        </label>
+      </div>
+      <p class="envio-error" id="envioError" hidden></p>
+    </div>
 
     <!-- Desglose de totales y ahorros -->
     <div class="desglose-precios" id="desglosePrecios">
@@ -355,15 +382,35 @@
         <strong id="montoDescuentoCombo">-$0</strong>
       </div>
       <div class="desglose-fila">
-        <span>Envío Nacional</span>
-        <strong id="envioMonto" class="envio-gratis-txt">Por calcular</strong>
+        <span id="envioLabel">Envío</span>
+        <strong id="envioMonto">Por calcular</strong>
       </div>
       <div class="desglose-total-fila">
         <span>Total a pagar:</span>
         <strong id="total">$0</strong>
       </div>
+      <p class="desglose-envio-nota" id="totalEnvioNota" hidden></p>
       <div class="ahorro-callout" id="ahorroCallout" hidden>
         ✨ ¡Estás ahorrando <strong id="ahorroMonto">$0</strong> en esta orden!
+      </div>
+    </div>
+
+    <!-- Políticas de Envío -->
+    <div class="envio-politicas">
+      <h4 class="envio-politicas-titulo">📦 Políticas de Envío</h4>
+      <div class="envio-politica-item">
+        <span class="envio-politica-icono">🏘️</span>
+        <div>
+          <strong>Oriente Antioqueño</strong>
+          <span class="envio-politica-detalle">Envío: <strong class="envio-precio-local">$ 5.000</strong></span>
+        </div>
+      </div>
+      <div class="envio-politica-item">
+        <span class="envio-politica-icono">🚚</span>
+        <div>
+          <strong>Envío Nacional</strong>
+          <span class="envio-politica-detalle">Pagas cuando llegue <em>(contraentrega)</em></span>
+        </div>
       </div>
     </div>
 
@@ -400,8 +447,9 @@
   </div>
 
   <script src="fondo.js?v=lujo6"></script>
-  <script src="productos.js?v=20261130_v57"></script>
-  <script src="galeria_manifest.js?v=20261130_v57"></script>
-  <script src="script.js?v=20261130_v57"></script>
+  <script src="productos.js?v=20261130_v58"></script>
+  <script src="galeria_manifest.js?v=20261130_v58"></script>
+  <script src="colombia_municipios.js?v=20261130_v58"></script>
+  <script src="script.js?v=20261130_v58"></script>
 </body>
 </html>
