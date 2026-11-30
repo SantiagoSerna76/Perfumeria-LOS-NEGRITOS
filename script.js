@@ -1,9 +1,9 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261130_v53";
+const ASSETS_VER = "20261130_v54";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
-  mensajeGeneral: "¡Hola L-air! 👋 Estoy viendo la tienda y me gustaría recibir asesoría."
+  mensajeGeneral: "Hola, estoy viendo su catálogo web y me gustaría recibir asesoría."
 };
 const WHATSAPP = WHATSAPP_CONFIG.numero;
 
@@ -470,7 +470,7 @@ function abrirModalPerfume(id, dirAnim = 0, contenedorLista = null) {
             <button class="btn modal-btn-carrito" id="modalBtnAdd" data-modal-add="${p.id}" ${p.agotado ? "disabled" : ""}>
               ${p.agotado ? "Agotado" : "Agregar al carrito"}
             </button>
-            <a class="btn btn-claro modal-btn-wa" id="modalBtnWa" href="${generarLinkWhatsApp(`¡Hola ${WHATSAPP_CONFIG.nombreTienda}! 👋 Me interesa el perfume *${p.marca} ${p.nombre}* (${presModal.n} - ${cop(presModal.precio)}). ¿Me confirmas disponibilidad?`)}" target="_blank" rel="noopener">
+            <a class="btn btn-claro modal-btn-wa" id="modalBtnWa" href="${generarLinkWhatsApp(`Hola, me interesa el perfume *${p.marca} ${p.nombre}* (${presModal.n} - ${cop(presModal.precio)}). ¿Me confirman disponibilidad, por favor?`)}" target="_blank" rel="noopener">
               Consultar o pedir por WhatsApp
             </a>
           </div>
@@ -609,7 +609,7 @@ document.addEventListener("click", (e) => {
     const waEl = $("#modalBtnWa");
     if (waEl) {
       waEl.href = generarLinkWhatsApp(
-        `¡Hola ${WHATSAPP_CONFIG.nombreTienda}! 👋 Me interesa el perfume *${p.marca} ${p.nombre}* (${presActual.n} - ${cop(presActual.precio)}). ¿Me confirmas disponibilidad?`
+        `Hola, me interesa el perfume *${p.marca} ${p.nombre}* (${presActual.n} - ${cop(presActual.precio)}). ¿Me confirman disponibilidad, por favor?`
       );
     }
 
@@ -989,7 +989,7 @@ function pintarCarrito() {
   const btnPedir = $("#pedir");
   if (btnPedir) {
     if (n > 0) {
-      let msg = "¡Hola L-air! 👋 Quiero confirmar mi pedido con las promociones de la página:\n\n";
+      let msg = "Hola, quisiera confirmar el siguiente pedido desde la tienda web:\n\n";
       msg += carrito.map((it, idx) => `${idx + 1}. ${it.nombre} (${it.pres}) - ${cop(it.precio)}`).join("\n");
       msg += `\n\n─────────────────\n`;
       msg += `Subtotal: ${cop(promo.subtotal)}\n`;
