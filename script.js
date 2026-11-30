@@ -1217,18 +1217,6 @@ function pintarCarrito() {
     }
   }
 
-  // Callout de ahorro
-  const calloutAhorro = $("#ahorroCallout");
-  const ahorroMonto = $("#ahorroMonto");
-  if (calloutAhorro && ahorroMonto) {
-    if (promo.totalDescuento > 0) {
-      calloutAhorro.hidden = false;
-      ahorroMonto.textContent = cop(promo.totalDescuento);
-    } else {
-      calloutAhorro.hidden = true;
-    }
-  }
-
   // Nota mayorista
   const notaEl = $("#nota");
   if (notaEl) {
