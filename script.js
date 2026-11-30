@@ -1,5 +1,5 @@
 // ============ CONFIGURACIÓN DE WHATSAPP & PROMOCIONES ============
-const ASSETS_VER = "20261130_v50";
+const ASSETS_VER = "20261130_v51";
 const WHATSAPP_CONFIG = {
   numero: "573122422393",
   nombreTienda: "L-air",
@@ -1198,27 +1198,27 @@ inicializarLinksWhatsApp();
 
 // ============ MOBILE SWIPE INDICATORS ============
 (function activarSwipeMobile() {
-  if (window.innerWidth > 768) return;
-
   document.querySelectorAll(".carrusel-wrap").forEach((wrap) => {
     const pista = wrap.querySelector(".carrusel-pista");
     if (!pista) return;
 
-    // --- Swipe hint ---
-    const hint = document.createElement("div");
-    hint.className = "swipe-hint";
-    hint.innerHTML = 'Desliza para ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
-    wrap.after(hint);
-
     // --- Scroll dots ---
     const dotsWrap = document.createElement("div");
     dotsWrap.className = "scroll-dots";
-    hint.after(dotsWrap);
+    wrap.after(dotsWrap);
+
+    // --- Mensaje persistente para indicar que se puede deslizar ---
+    const hint = document.createElement("div");
+    hint.className = "swipe-hint";
+    hint.innerHTML =
+      '<svg class="flecha-izq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>' +
+      '<span>Desliza para ver más perfumes</span>' +
+      '<svg class="flecha-der" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
+    dotsWrap.after(hint);
 
     const crearDots = () => {
       const tarjetas = pista.querySelectorAll(".tarjeta");
       const total = tarjetas.length;
-      // Max 7 dots to avoid clutter
       const numDots = Math.min(total, 7);
       dotsWrap.innerHTML = "";
       for (let i = 0; i < numDots; i++) {
@@ -1231,39 +1231,36 @@ inicializarLinksWhatsApp();
 
     let numDots = crearDots();
 
-    const actualizarDots = () => {
-      if (!numDots) return;
+    const actualizarEstado = () => {
+      const hayDesborde = pista.scrollWidth > pista.clientWidth + 4;
+      dotsWrap.classList.toggle("sin-desborde", !hayDesborde);
+      hint.classList.toggle("sin-desborde", !hayDesborde);
+      if (!numDots || !hayDesborde) return;
+
       const maxScroll = pista.scrollWidth - pista.clientWidth;
-      if (maxScroll <= 0) return;
-      const progreso = pista.scrollLeft / maxScroll;
+      const progreso = maxScroll > 0 ? pista.scrollLeft / maxScroll : 0;
       const idxActivo = Math.round(progreso * (numDots - 1));
       dotsWrap.querySelectorAll(".scroll-dot").forEach((d, i) => {
         d.classList.toggle("activo", i === idxActivo);
       });
     };
 
-    // Hide hint on first scroll
-    let hintVisible = true;
-    const ocultarHint = () => {
-      if (!hintVisible) return;
-      hintVisible = false;
-      hint.classList.add("oculto");
-    };
+    requestAnimationFrame(actualizarEstado);
 
     let rafDots = 0;
     pista.addEventListener("scroll", () => {
-      ocultarHint();
       if (rafDots) return;
       rafDots = requestAnimationFrame(() => {
         rafDots = 0;
-        actualizarDots();
+        actualizarEstado();
       });
     }, { passive: true });
 
-    // Recalc dots when content changes (MutationObserver)
+    window.addEventListener("resize", actualizarEstado, { passive: true });
+
     const obs = new MutationObserver(() => {
       numDots = crearDots();
-      actualizarDots();
+      requestAnimationFrame(actualizarEstado);
     });
     obs.observe(pista, { childList: true });
   });
