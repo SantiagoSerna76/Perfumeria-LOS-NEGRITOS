@@ -62,10 +62,10 @@ const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes,
   const esNicho = MARCAS_NICHO.includes(marca);
   const pres = [
     {
-      n: "Frasco 1.1",
-      corto: "1.1",
+      n: "Frasco 1.1 Premium",
+      corto: "1.1 Premium",
       tipo: "frasco",
-      sub: "Frasco 1.1 completo",
+      sub: "Frasco 1.1 Premium completo",
       precio: p11 + GANANCIA_REPLICA
     }
   ];
@@ -193,7 +193,7 @@ function tarjeta(p, idxEnFila = 0, opciones = {}) {
 
   let selectorHTML = "";
   if (tieneDecants) {
-    const btn11 = `<button class="talla talla-11 ${t === 0 ? "activo" : ""}" data-id="${p.id}" data-t="0">1.1</button>`;
+    const btn11 = `<button class="talla talla-11 ${t === 0 ? "activo" : ""}" data-id="${p.id}" data-t="0">${p.pres[0].corto}</button>`;
     const btnsDecants = p.pres.slice(1).map((x, idx) => {
       const realIdx = idx + 1;
       return `<button class="talla ${realIdx === t ? "activo" : ""}" data-id="${p.id}" data-t="${realIdx}">${x.corto}</button>`;
@@ -215,8 +215,8 @@ function tarjeta(p, idxEnFila = 0, opciones = {}) {
     selectorHTML = `
       <div class="selector-pres solo-11" role="group" aria-label="Presentación">
         <div class="col-pres col-11" style="width: 100%;">
-          <span class="rotulo-pres">Frasco 1.1</span>
-          <button class="talla talla-11 activo" data-id="${p.id}" data-t="0">1.1</button>
+          <span class="rotulo-pres">Frasco 1.1 Premium</span>
+          <button class="talla talla-11 activo" data-id="${p.id}" data-t="0">${p.pres[0].corto}</button>
         </div>
       </div>
     `;
@@ -634,7 +634,7 @@ function abrirModalPerfume(id, dirAnim = 0, contenedorLista = null) {
               </div>
               <span class="modal-sub-presentacion" id="modalSubPresentacion">${presModal.sub}</span>
             </div>
-            <span class="modal-fijacion-tag" id="modalFijacionTag">${presModal.tipo === "decant" ? "Decant Puro · Vidrio" : "1.1 Sellado de Fábrica"}</span>
+            <span class="modal-fijacion-tag" id="modalFijacionTag">${presModal.tipo === "decant" ? "Decant Puro · Vidrio" : "1.1 Premium · Sellado de Fábrica"}</span>
           </div>
 
           <div class="modal-acciones-compra">
@@ -816,7 +816,7 @@ document.addEventListener("click", (e) => {
     const subEl = $("#modalSubPresentacion");
     if (subEl) subEl.textContent = presActual.sub;
     const tagEl = $("#modalFijacionTag");
-    if (tagEl) tagEl.textContent = presActual.tipo === "decant" ? "Decant Puro · Vidrio" : "1.1 Sellado de Fábrica";
+    if (tagEl) tagEl.textContent = presActual.tipo === "decant" ? "Decant Puro · Vidrio" : "1.1 Premium · Sellado de Fábrica";
     const waEl = $("#modalBtnWa");
     if (waEl) {
       waEl.href = generarLinkWhatsApp(

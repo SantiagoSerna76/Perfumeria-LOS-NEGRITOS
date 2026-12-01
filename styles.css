@@ -590,7 +590,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
   gap: .25rem;
 }
 .col-11 {
-  flex: 0 0 48px;
+  flex: 0 0 auto;
 }
 .col-decants {
   flex: 1;
@@ -628,7 +628,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
 }
 .talla-11 {
   font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: .7rem;
+  padding: .38rem .45rem;
+  letter-spacing: 0.02em;
 }
 .talla:hover {
   border-color: var(--oro);
