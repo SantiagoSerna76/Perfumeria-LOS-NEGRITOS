@@ -65,7 +65,7 @@ const productos = CATALOGO.map(([marca, nombre, genero, p11, singleIdx, acordes,
       n: "Frasco 1.1 Premium",
       corto: "1.1 Premium",
       tipo: "frasco",
-      sub: "Frasco 1.1 Premium completo",
+      sub: "Frasco completo sellado",
       precio: p11 + GANANCIA_REPLICA
     }
   ];
@@ -215,7 +215,7 @@ function tarjeta(p, idxEnFila = 0, opciones = {}) {
     selectorHTML = `
       <div class="selector-pres solo-11" role="group" aria-label="Presentación">
         <div class="col-pres col-11" style="width: 100%;">
-          <span class="rotulo-pres">Frasco 1.1 Premium</span>
+          <span class="rotulo-pres">Frasco</span>
           <button class="talla talla-11 activo" data-id="${p.id}" data-t="0">${p.pres[0].corto}</button>
         </div>
       </div>
