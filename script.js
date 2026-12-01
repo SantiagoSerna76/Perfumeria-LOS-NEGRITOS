@@ -662,12 +662,29 @@ function abrirModalPerfume(id, dirAnim = 0, contenedorLista = null) {
   });
 }
 
-function empujarHistorialOverlay(tipo) {
+const HASH_MODAL = "#perfume";
+const HASH_CARRITO = "#carrito";
+
+// Limpiar hashes huérfanos de overlays si la página se recargó con uno abierto
+if (window.location.hash === HASH_MODAL || window.location.hash === HASH_CARRITO) {
   try {
-    if (!history.state || history.state.lAirOverlay !== tipo) {
-      history.pushState({ lAirOverlay: tipo }, "");
-    }
-  } catch (_) {}
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  } catch (_) {
+    window.location.hash = "";
+  }
+}
+
+function empujarHistorialOverlay(tipo) {
+  const targetHash = tipo === "carrito" ? HASH_CARRITO : HASH_MODAL;
+  if (window.location.hash === targetHash) return;
+  try {
+    // Cambiar el hash nativamente garantiza que WebViews (como Instagram) registren canGoBack()
+    window.location.hash = targetHash;
+  } catch (_) {
+    try {
+      history.pushState({ lAirOverlay: tipo }, "", targetHash);
+    } catch (__) {}
+  }
 }
 
 function abrirCarrito() {
@@ -677,11 +694,11 @@ function abrirCarrito() {
   empujarHistorialOverlay("carrito");
 }
 
-function cerrarCarrito(desdePopstate = false) {
+function cerrarCarrito(desdeHistorial = false) {
   const panel = $("#panel");
   if (!panel || panel.hidden) return;
   panel.hidden = true;
-  if (!desdePopstate && history.state && history.state.lAirOverlay === "carrito") {
+  if (!desdeHistorial && window.location.hash === HASH_CARRITO) {
     try {
       history.back();
     } catch (_) {}
@@ -708,7 +725,7 @@ function cambiarPerfumeModal(dir) {
   }, 420);
 }
 
-function cerrarModalPerfume(desdePopstate = false) {
+function cerrarModalPerfume(desdeHistorial = false) {
   const modal = $("#modal-perfume");
   if (!modal) return;
   const estabaAbierto = !modal.hidden && !modal.dataset.cerrando;
@@ -724,7 +741,7 @@ function cerrarModalPerfume(desdePopstate = false) {
     }
   }, 300);
 
-  if (estabaAbierto && !desdePopstate && history.state && history.state.lAirOverlay === "modal") {
+  if (estabaAbierto && !desdeHistorial && window.location.hash === HASH_MODAL) {
     try {
       history.back();
     } catch (_) {}
@@ -939,19 +956,21 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Botón "Atrás" del celular / navegador: cierra carrito o modal antes de salir de la página
-window.addEventListener("popstate", () => {
+// Botón "Atrás" del celular / WebView de Instagram / navegador: cierra carrito o modal antes de salir
+function manejarCambioHistorial() {
+  const h = window.location.hash;
   const panel = $("#panel");
-  if (panel && !panel.hidden) {
+  if (panel && !panel.hidden && h !== HASH_CARRITO) {
     cerrarCarrito(true);
-    return;
   }
 
   const modal = $("#modal-perfume");
-  if (modal && !modal.hidden && !modal.dataset.cerrando) {
+  if (modal && !modal.hidden && !modal.dataset.cerrando && h !== HASH_MODAL && h !== HASH_CARRITO) {
     cerrarModalPerfume(true);
   }
-});
+}
+window.addEventListener("popstate", manejarCambioHistorial);
+window.addEventListener("hashchange", manejarCambioHistorial);
 
 // Búsqueda (Debounce para evitar tirones al escribir)
 let searchDebounceTimer = null;
