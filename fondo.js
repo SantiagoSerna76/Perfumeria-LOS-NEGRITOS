@@ -37,9 +37,16 @@
   };
 
   // ---------- 1. Pintar Textura de Humo / Nebulosa (Fondo Oscuro con Vetas de Seda) ----------
-  function pintarNebulosa() {
+  let lastNebW = 0, lastNebH = 0;
+  function pintarNebulosa(forzar = false) {
     const w = window.innerWidth || document.documentElement.clientWidth || 1200;
     const h = window.innerHeight || document.documentElement.clientHeight || 800;
+    // En móvil la barra del navegador cambia ligeramente la altura; evitar borrar el canvas por micro-resizes
+    if (!forzar && lastNebW > 0 && Math.abs(w - lastNebW) <= 2 && Math.abs(h - lastNebH) <= 120) {
+      return;
+    }
+    lastNebW = w;
+    lastNebH = h;
     const nw = Math.ceil(w / 3);
     const nh = Math.ceil(h / 3);
 
@@ -80,10 +87,15 @@
   const ctx = cv.getContext("2d");
   let w = 0, h = 0, estrellas = [], meteoros = [], proximoMeteoro = 1200, raf = null;
 
-  function medir() {
+  function medir(forzar = false) {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    w = window.innerWidth || document.documentElement.clientWidth || 1200;
-    h = window.innerHeight || document.documentElement.clientHeight || 800;
+    const nw = window.innerWidth || document.documentElement.clientWidth || 1200;
+    const nh = window.innerHeight || document.documentElement.clientHeight || 800;
+    if (!forzar && w > 0 && Math.abs(nw - w) <= 2 && Math.abs(nh - h) <= 120) {
+      return;
+    }
+    w = nw;
+    h = nh;
 
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -264,10 +276,10 @@
   }
 
   // Inicialización inmediata y garantizada
-  medir();
+  medir(true);
   raf = requestAnimationFrame(ciclo);
-  pintarNebulosa();
-  setTimeout(pintarNebulosa, 60);
+  pintarNebulosa(true);
+  setTimeout(() => pintarNebulosa(false), 60);
 
   let temporizador;
   window.addEventListener("resize", () => {

@@ -652,13 +652,13 @@ function abrirModalPerfume(id, dirAnim = 0, contenedorLista = null) {
 
   const yaEstabaAbierto = !modal.hidden && !modal.dataset.cerrando;
   delete modal.dataset.cerrando;
+  document.body.style.overflow = "hidden";
   modal.hidden = false;
   if (!yaEstabaAbierto) {
     empujarHistorialOverlay("modal");
   }
   requestAnimationFrame(() => {
     modal.classList.add("abierto");
-    document.body.style.overflow = "hidden";
   });
 }
 
