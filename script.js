@@ -650,11 +650,42 @@ function abrirModalPerfume(id, dirAnim = 0, contenedorLista = null) {
     </div>
   `;
 
+  const yaEstabaAbierto = !modal.hidden && !modal.dataset.cerrando;
+  delete modal.dataset.cerrando;
   modal.hidden = false;
+  if (!yaEstabaAbierto) {
+    empujarHistorialOverlay("modal");
+  }
   requestAnimationFrame(() => {
     modal.classList.add("abierto");
     document.body.style.overflow = "hidden";
   });
+}
+
+function empujarHistorialOverlay(tipo) {
+  try {
+    if (!history.state || history.state.lAirOverlay !== tipo) {
+      history.pushState({ lAirOverlay: tipo }, "");
+    }
+  } catch (_) {}
+}
+
+function abrirCarrito() {
+  const panel = $("#panel");
+  if (!panel || !panel.hidden) return;
+  panel.hidden = false;
+  empujarHistorialOverlay("carrito");
+}
+
+function cerrarCarrito(desdePopstate = false) {
+  const panel = $("#panel");
+  if (!panel || panel.hidden) return;
+  panel.hidden = true;
+  if (!desdePopstate && history.state && history.state.lAirOverlay === "carrito") {
+    try {
+      history.back();
+    } catch (_) {}
+  }
 }
 
 function cambiarPerfumeModal(dir) {
@@ -677,18 +708,27 @@ function cambiarPerfumeModal(dir) {
   }, 420);
 }
 
-function cerrarModalPerfume() {
+function cerrarModalPerfume(desdePopstate = false) {
   const modal = $("#modal-perfume");
   if (!modal) return;
+  const estabaAbierto = !modal.hidden && !modal.dataset.cerrando;
+  modal.dataset.cerrando = "1";
   modal.classList.remove("abierto");
   document.body.style.overflow = "";
   setTimeout(() => {
     if (!modal.classList.contains("abierto")) {
       modal.hidden = true;
+      delete modal.dataset.cerrando;
       perfumeModalActual = null;
       listaModalActual = [];
     }
   }, 300);
+
+  if (estabaAbierto && !desdePopstate && history.state && history.state.lAirOverlay === "modal") {
+    try {
+      history.back();
+    } catch (_) {}
+  }
 }
 
 
@@ -808,7 +848,7 @@ document.addEventListener("click", (e) => {
     const p = productos[+a.dataset.add], x = p.pres[elegida[p.id] ?? 0];
     carrito.push({ id: p.id, nombre: p.marca + " " + p.nombre, pres: x.n, tipo: x.tipo, precio: x.precio });
     pintarCarrito();
-    $("#panel").hidden = false;
+    abrirCarrito();
     return;
   }
 
@@ -831,7 +871,7 @@ document.addEventListener("click", (e) => {
       }, 1200);
     }
 
-    $("#panel").hidden = false;
+    abrirCarrito();
     return;
   }
 
@@ -881,6 +921,12 @@ document.addEventListener("click", (e) => {
 
 // Teclado: accesibilidad para cerrar con Escape o navegar con Flechas
 document.addEventListener("keydown", (e) => {
+  const panel = $("#panel");
+  if (e.key === "Escape" && panel && !panel.hidden) {
+    cerrarCarrito();
+    return;
+  }
+
   const modal = $("#modal-perfume");
   if (!modal || modal.hidden || !modal.classList.contains("abierto")) return;
 
@@ -890,6 +936,20 @@ document.addEventListener("keydown", (e) => {
     cambiarPerfumeModal(-1);
   } else if (e.key === "ArrowRight") {
     cambiarPerfumeModal(1);
+  }
+});
+
+// Botón "Atrás" del celular / navegador: cierra carrito o modal antes de salir de la página
+window.addEventListener("popstate", () => {
+  const panel = $("#panel");
+  if (panel && !panel.hidden) {
+    cerrarCarrito(true);
+    return;
+  }
+
+  const modal = $("#modal-perfume");
+  if (modal && !modal.hidden && !modal.dataset.cerrando) {
+    cerrarModalPerfume(true);
   }
 });
 
@@ -1364,8 +1424,8 @@ function pintarCarrito() {
   }
 }
 
-$("#abrirCarrito").addEventListener("click", () => ($("#panel").hidden = false));
-$("#cerrarCarrito").addEventListener("click", () => ($("#panel").hidden = true));
+$("#abrirCarrito").addEventListener("click", () => abrirCarrito());
+$("#cerrarCarrito").addEventListener("click", () => cerrarCarrito());
 $("#pedir")?.addEventListener("click", (e) => {
   if (!carrito.length) return;
   const selDepto = $("#envioDepartamento");
